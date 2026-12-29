@@ -14,7 +14,12 @@ if ($storeStale) {
 }
 $storeItems = $cached['items'] ?? [];
 $checked = $cached['time'] ?? 0;
-if (isset($_POST['refresh']) || isset($_POST['install']) || time() - ($cached['attempt'] ?? $checked) > ($storeStale ? 60 : 900)) {
+$policies = ['manual' => 'Manuel', 'security' => 'Yalnızca güvenlik sürümleri', 'all' => 'Tüm kararlı sürümler'];
+if ($tab === 'updates' && is_string($_POST['policy'] ?? null) && isset($policies[$_POST['policy']])) {
+    saveOption($db, 'update.policy', $_POST['policy']);
+    redirectTo('page=store&tab=updates&policySaved=1');
+}
+if (isset($_POST['upgrade']) || isset($_POST['refresh']) || isset($_POST['install']) || time() - ($cached['attempt'] ?? $checked) > ($storeStale ? 60 : 900)) {
     try {
         $storeItems = MetisStore::load($tab);
         $checked = time();
@@ -38,5 +43,20 @@ if ($tab === 'themes' && ! $storeStale && isset($_POST['install'])) {
         redirectTo('page=themes&uploaded='.$uploaded);
     } catch (InvalidArgumentException|RuntimeException $exception) {
         $storeError = $exception->getMessage() ?: 'Tema kurulamadı. Paket ve dizin izinlerini kontrol edin.';
+    }
+}
+
+if ($tab === 'updates' && ! $storeStale && isset($_POST['upgrade'])) {
+    try {
+        if (! isset($storeItems['signed']) || $_POST['upgrade'] !== $storeItems['meta']['sha256']) {
+            throw new RuntimeException('Paket değişti. Sürümü tekrar kontrol edin.');
+        }
+        if (! is_string($_POST['password'] ?? null) || ! password_verify($_POST['password'], $identity['password_hash'])) {
+            throw new RuntimeException('Yönetici parolası hatalı.');
+        }
+        MetisStore::upgrade($db, $storeItems['signed']);
+        redirectTo('page=store&tab=updates&updated=1');
+    } catch (Throwable $error) {
+        $storeError = $error instanceof RuntimeException && ! ($error instanceof PDOException) ? $error->getMessage() : 'Güncelleme tamamlanamadı. Sunucu kayıtlarını kontrol edin.';
     }
 }

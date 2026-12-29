@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 ini_set('display_errors', '0');
+if (is_file(__DIR__.'/.updates/maintenance')) {
+    http_response_code(503);
+    header('Retry-After: 60');
+    exit('Metis CMS bakımda. Lütfen biraz sonra tekrar deneyin.');
+}
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('X-Frame-Options: SAMEORIGIN');

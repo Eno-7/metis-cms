@@ -3,3 +3,9 @@
 /config/setup.hash
 /cms.sqlite*
 /database/site.snapshot
+
+/config/.updates/
+/core/managed.json
+*.key
+*.pem
+.idea/

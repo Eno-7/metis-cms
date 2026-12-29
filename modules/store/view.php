@@ -13,10 +13,22 @@
 <section><h2>Metis CMS <?= e(METIS_VERSION) ?></h2>
 <?php if ($checked) { ?><p>Kararlı sürüm · <?= e($storeItems['version']) ?></p>
 <?php if (! $storeStale) { ?>
-<?php if ($storeItems['update_available']) { ?><h3>Yeni sürüm mevcut</h3><p>Otomatik güncelleme paketi henüz sunulmuyor. Tam kurulum arşivini mevcut sitenizin üzerine açmayın.</p><a href="https://metiscms.org/indir" target="_blank" rel="noopener">Sürüm sayfasını aç ↗</a>
+<?php if ($storeItems['update_available']) { ?><h3>Yeni sürüm mevcut</h3><?php if (isset($storeItems['meta'])) {
+    $meta = $storeItems['meta']; ?>
+<p><?= e($meta['notes']) ?></p><p>İmza doğrulandı · <?= $meta['kind'] === 'security' ? 'Güvenlik' : 'Normal' ?> · PHP <?= e($meta['php']) ?> ve üzeri</p>
+<p>Değişen sistem dosyaları ve veritabanı yedeklenir. Site kurulum sırasında kısa süreliğine bakım moduna girer.</p>
+<form method="post" class="row"><?= tokenField() ?><label>Yönetici parolası <input type="password" autocomplete="current-password" name="password" required></label><button class="primary" name="upgrade" value="<?= e($meta['sha256']) ?>">Şimdi güncelle</button></form>
+<?php } else { ?><p>Bu sürüm için imzalı geçiş paketi bulunamadı.</p><?php } ?>
 <?php } elseif ($storeItems['version'] === METIS_VERSION) { ?><p>Metis CMS güncel.</p><?php } else { ?><p>Kurulu sürüm kararlı sürümden ileride.</p><?php } ?>
 <?php }
 } else { ?><p>Sürüm durumu doğrulanamadı.</p><?php } ?></section>
+<section><h2>Otomatik güncelleme</h2>
+<?php if (isset($_GET['policySaved'])) { ?><p role="status">Tercihiniz kaydedildi.</p><?php } ?>
+<form class="row" method="post"><?= tokenField() ?><select aria-label="Güncelleme tercihi" name="policy">
+<?php foreach ($policies as $code => $name) { ?><option value="<?= e($code) ?>" <?= ($options['update.policy'] ?? 'manual') === $code ? 'selected' : '' ?>><?= e($name) ?></option><?php } ?>
+</select><button>Kaydet</button></form>
+<p>Otomatik kontrol için sunucuda bu komutu zamanlanmış görev olarak çalıştırın.</p><code>php <?= e($root) ?>/core/cron.php</code>
+</section>
 <?php return;
 } ?>
 <?php if (! $storeItems) { ?><section><?= $storeStale ? 'Katalog şu anda kullanılamıyor. Kurulu öğelerinizi yönetmeye devam edebilirsiniz.' : 'Katalogda kayıt yok.' ?></section><?php } ?>

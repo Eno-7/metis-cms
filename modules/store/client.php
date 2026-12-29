@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__, 2).'/core/update.php';
+
 final class MetisStore
 {
     private const BASE = 'https://api.metiscms.org/v1/';
@@ -62,7 +64,20 @@ final class MetisStore
                 throw $invalid;
             }
 
-            return ['version' => $data['version'], 'update_available' => $data['update_available']];
+            $result = ['version' => $data['version'], 'update_available' => $data['update_available']];
+            if ($data['update_available'] && isset($data['release'])) {
+                if (! is_array($data['release'])) {
+                    throw $invalid;
+                }
+                $meta = MetisRelease::verify($data['release']);
+                if ($meta['version'] !== $data['version'] || $meta['from'] !== METIS_VERSION) {
+                    throw $invalid;
+                }
+                $result['signed'] = $data['release'];
+                $result['meta'] = $meta;
+            }
+
+            return $result;
         }
         if (! array_is_list($data)) {
             throw $invalid;
@@ -84,6 +99,21 @@ final class MetisStore
         }
 
         return $items;
+    }
+
+    public static function upgrade(PDO $db, array $signed): void
+    {
+        $meta = MetisRelease::verify($signed);
+        $file = tempnam(sys_get_temp_dir(), 'metis-core-');
+        if (! $file) {
+            throw new RuntimeException('Geçici dosya açılamadı.');
+        }
+        try {
+            self::fetch('core/packages/'.METIS_VERSION, $meta['size'], $file);
+            CoreUpdater::apply($db, $signed, $file);
+        } finally {
+            unlink($file);
+        }
     }
 
     public static function install(array $theme, string $base, array $designs): int
