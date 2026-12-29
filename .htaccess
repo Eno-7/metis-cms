@@ -1,0 +1,6 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(?:config|database|themes|modules|public)(?:/|$) - [F,L,NC]
+RewriteRule ^assets/(.*)$ public/assets/$1 [END]
+RewriteRule ^index\.php$ - [L]
+RewriteRule ^ index.php [L,QSA]

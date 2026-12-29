@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f6;color:#191832;font:16px/1.55 system-ui,sans-serif}
+header,main,footer{width:min(1120px,90%);margin:auto}
+header,footer,nav>ul{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:25px 0;border-bottom:1px solid #ddd}
+footer{border-top:1px solid #ddd}
+a{color:inherit;text-decoration:none}a:hover,em,small{color:#6742ec;font-style:normal}
+.brand{font-size:26px;font-weight:850;letter-spacing:-1px}.brand:after{content:".";color:#fe633c}
+img{max-width:100%}.brand img{max-height:46px}
+nav ul{margin:0;padding:0;list-style:none;font-size:14px;font-weight:600}
+nav li{position:relative}nav ul ul{display:none;position:absolute;padding:14px;background:white;min-width:150px;z-index:2}
+nav li:hover>ul,nav li:focus-within>ul{display:block}
+main{padding:6vw 0;min-height:75vh}
+.hero,.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:6%;align-items:center}
+h1,h2,h3{letter-spacing:-.055em;line-height:1.04;margin:20px 0}
+h1{font-size:clamp(46px,6vw,84px)}h2{font-size:40px;margin:7vw 0 32px}h3{font-size:25px}
+small{font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+p{max-width:52ch;color:#585972;font-size:18px}
+.cta,button{display:inline-block;padding:16px 24px;background:#211f41;color:white;border:0;border-radius:30px;font:600 15px system-ui;cursor:pointer;margin-top:15px}
+.cta:hover,button:hover{background:#6742ec;color:white}
+.art{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:1;background:#e8e3fb;overflow:hidden;border-radius:24px}
+.art i{background:repeating-radial-gradient(circle at bottom right,#6941ee 0 10%,#8060fa 10% 13%);border-radius:100% 0 0}
+.art i:nth-child(2){background:#ff7048;border-radius:50%}
+.art i:nth-child(3){background:#211f41;border-radius:0 0 100%}
+.art i:last-child{transform:rotate(180deg)}
+.grid{grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.grid article,form{background:white;border:1px solid #ece9e1;border-radius:20px;padding:30px}
+.grid p{font-size:16px}
+input,textarea{display:block;width:100%;padding:12px;border:1px solid #d9d8e4;border-radius:9px;font:inherit;margin:6px 0 16px}
+@media(max-width:760px){.grid,.hero{grid-template-columns:1fr;gap:28px}nav>ul{gap:12px}header,footer{gap:15px}.art{max-width:420px;width:100%}main{padding:42px 0}}
+
+nav a[aria-current="page"]{color:#6742ec}
+nav .dropdown-menu .dropdown-menu{left:100%;top:0}

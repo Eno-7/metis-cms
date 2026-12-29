@@ -1,0 +1,45 @@
+.mast .account .userDrop{width:236px;padding:8px}
+.mast .userDrop form{border-top:1px solid var(--line);padding-top:6px;margin-top:5px}
+.mast .userDrop button{width:100%;display:flex;align-items:center;gap:9px;padding:12px;border-radius:8px;color:#df475a;font-weight:600}
+.mast .userDrop button:hover{background:#e54d600f}
+.mast .userDrop button i{color:inherit}
+.mast .userDrop i{display:inline-block}
+.accountGrid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2fr);align-items:start;gap:24px}
+.accountGrid section{padding:0;overflow:hidden}
+.accountGrid h2{font-size:18px;margin:0;letter-spacing:-.5px;overflow-wrap:anywhere}
+.identityCover{height:106px;background:repeating-radial-gradient(ellipse 62% 230% at 90% 145%,transparent 0 9px,#ffffff20 10px,transparent 11px 15px),linear-gradient(115deg,#172752,#574be5 69%,#998bff)}
+.identityBody{text-align:center;padding:0 24px 15px}
+.identityBadge{display:grid;place-items:center;position:relative;margin:-45px auto 14px;border:5px solid var(--card);border-radius:50%;width:90px;height:90px;background:#e4e7ff;color:#5145d3;font-size:28px;font-weight:750;box-shadow:0 3px 12px #1f27571a}
+.identityBody strong{display:inline-block;background:#7567ff17;color:#6656e9;border-radius:30px;padding:5px 12px;font-size:12px;margin-top:10px}
+.identityLinks{border-top:1px solid var(--line);margin-top:24px;padding-top:9px}
+.identityLinks a{display:flex;align-items:center;gap:12px;padding:15px 8px;font-weight:550;border-radius:9px}
+.identityLinks a:hover{background:var(--bg)}
+.identityLinks i{color:#7467f4}
+.identityLinks i:last-child{margin-left:auto;color:var(--mute);width:15px}
+.passwordTitle,.passwordActions,.passwordNote,.passwordChecks,.passwordChecks span{display:flex;align-items:center;gap:12px}
+.passwordTitle{padding:23px 28px;border-bottom:1px solid var(--line)}
+.passwordTitle svg{background:#7567ff19;color:#705ff5;padding:10px;border-radius:12px;flex:none}
+.passwordTitle p{margin:5px 0 0;color:var(--mute)}
+#accountPassword{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:26px 28px 22px}
+#accountPassword>*{grid-column:1/-1}
+#accountPassword .passwordField:has([autocomplete=new-password]){grid-column:auto}
+.passwordField label{font-weight:600}
+.passwordField>div{position:relative;margin-top:9px}
+.passwordField input{height:46px;width:100%;padding:0 46px 0 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:inherit;font:inherit}
+.passwordField input:focus{outline:3px solid #6654f51c;border-color:#6958ee}
+.passwordField button{position:absolute;right:0;top:0;height:100%;width:44px;color:var(--mute);display:grid;place-items:center}
+.passwordField button[aria-pressed=true],.passwordField button:hover{color:#7466ef}
+.passwordChecks{flex-wrap:wrap;margin-top:-7px;color:var(--mute);gap:10px 22px;font-size:12px}
+.passwordChecks span{gap:6px}
+.passwordChecks i{width:14px;height:14px}
+.passwordChecks .met,[role=status].accountOK{color:#07986c}
+.passwordNote,#accountPassword [role]{padding:14px 16px;background:#7264f510;color:var(--mute);line-height:1.6;border-radius:10px}
+.passwordNote i{color:#7764ee;flex:none}
+#accountPassword [role=alert]{background:#ef444412;color:#db4052}
+#accountPassword [role=status]{background:#05966912;color:#07986c}
+.passwordActions{justify-content:flex-end;border-top:1px solid var(--line);padding-top:20px}
+.passwordActions button{padding:0 16px;height:41px;font-weight:600;border-radius:10px}
+.passwordActions button[type=reset]{border:1px solid var(--line)}
+.dark .identityBody strong,.dark .passwordTitle svg{color:#b7adff}
+@media(max-width:850px){.accountGrid{grid-template-columns:1fr;gap:16px}.identityCover{height:74px}.identityLinks{display:flex;flex-wrap:wrap;justify-content:center}.identityLinks a{padding:8px}.identityLinks i:last-child{display:none}}
+@media(max-width:560px){#accountPassword{grid-template-columns:1fr;padding:18px;gap:18px}.passwordTitle{padding:18px}.passwordActions{flex-wrap:wrap}.passwordActions button{padding:0 11px}}

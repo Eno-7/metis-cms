@@ -1,0 +1,4 @@
+<main>
+  {{content}}
+  {{contactform}}
+</main>

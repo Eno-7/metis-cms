@@ -1,0 +1,16 @@
+.slideThumb{width:126px;height:68px;border-radius:9px;object-fit:cover;display:block}
+.slidePanel tr[draggable]{cursor:grab}
+.slidePanel td small{display:block;color:var(--mute);margin-top:6px;max-width:32ch;overflow:hidden;text-overflow:ellipsis}
+.slidePanel td form,.slidePanel .heading form,.slidePanel td a{display:flex;gap:10px;align-items:center}
+.slidePanel td button:disabled{opacity:.28}
+.slidePanel .slideOver{outline:2px solid #6254ed;outline-offset:-2px}
+.slidePanel .fields>div{display:flex;flex-direction:column;gap:17px;min-width:0}
+#slidePreview{width:100%;aspect-ratio:2;object-fit:cover;border-radius:12px}
+.slidePanel .heading{flex-wrap:wrap}
+.slidePanel .heading select{max-width:40vw}
+.slidePanel .fields{margin-top:0;gap:36px}
+@media(max-width:760px){.slidePanel .fields{grid-template-columns:1fr}}
+.slidePanel .socialList td button[role=switch]{display:inline-flex;align-items:center;gap:8px;width:auto;border:0;background:none;box-shadow:none;padding:0}
+.slidePanel .socialList button .visibility{display:flex;width:34px;height:19px;padding:3px;border-radius:12px;background:#bcc4d7}
+.slidePanel .socialList button[aria-checked=true] .visibility{background:#5747ed}
+.slidePanel .socialList button .visibility:before{content:"";display:block;width:13px;height:13px;background:white;border-radius:50%;position:static;transform:none}

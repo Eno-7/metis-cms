@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><title>Metis CMS</title><rect width="48" height="48" rx="11" fill="#101939"/><defs>
+  <linearGradient id="fold" x1="0" y1="0" x2="0.8" y2="1">
+    <stop stop-color="#ae99ff"/><stop offset="1" stop-color="#6652ff"/>
+  </linearGradient>
+</defs>
+<path fill="#5241d8" d="M5 9 24 28 43 9v29l-9 5V28L24 38 14 28v10l-9 5Z"/>
+<path fill="url(#fold)" d="M5 43V9l6-3 13 13 13-13 6 3-19 20-10-10v19Z"/>
+<path fill="#39d5cc" d="M34 24l9-9v23l-9 5Z"/></svg>

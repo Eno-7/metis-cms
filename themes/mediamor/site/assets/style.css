@@ -1,0 +1,13 @@
+body{margin:10vw;background:#25232b;color:white;font:18px/1.6 system-ui}
+img{width:210px}
+h1{font-size:clamp(36px,6vw,85px);margin:6vh 0 0}
+p{max-width:600px;color:#d9cbe7}
+a{color:inherit}
+img{max-width:100%}
+article img{width:auto}
+.siteNav>ul{display:flex;gap:24px;flex-wrap:wrap;padding:0}
+.siteNav li{list-style:none}
+.siteNav ul ul{padding-left:20px;font-size:.9em}
+.siteInfo{margin-top:50px;border-top:1px solid #9995;padding-top:24px}
+.siteInfo a,.langs a{display:inline-block;margin:6px 18px 6px 0}
+.siteInfo iframe{border:0;margin-top:20px}

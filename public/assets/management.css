@@ -1,0 +1,51 @@
+.manage{--accent:#5549d8;--tint:#7264f512}
+.dark .manage{--accent:#b5aeff}
+.inboxLayout,.formRail{display:grid;align-items:start;gap:22px;min-width:0}
+.inboxLayout{grid-template-columns:minmax(0,1fr) minmax(310px,29%)}
+.manage .records{padding:0;overflow:hidden}
+.manage h2,.termTabs,.termTabs button,.listingTools,.listingTools label,.listingFoot,.formRail a,.copyTag,.manageDialog form>div{display:flex;align-items:center;gap:10px}
+.manage h2{margin:0;font-size:17px;letter-spacing:-.45px}
+.manage h2 i,.formRail a i,.manage td button i{color:var(--accent)}
+.records>h2,.listingTools,.termTabs,.listingFoot{padding:18px 22px;flex-wrap:wrap}
+.records>h2,.termTabs{border-bottom:1px solid var(--line)}
+.records h2 span,.termTabs span,.state{background:var(--bg);color:var(--mute);padding:4px 9px;font-size:12px;border-radius:24px;font-weight:600;letter-spacing:0}
+.termTabs{padding-block:0;gap:20px}
+.termTabs button{padding:18px 3px;border-bottom:3px solid transparent;color:var(--mute);font-weight:600}
+.termTabs button[aria-pressed=true]{border-color:#685af1;color:var(--accent)}
+.termTabs button[aria-pressed=true] span,.records h2 span,.copyTag{background:var(--tint);color:var(--accent)}
+.manage input,.manage select,.listingTools label,.listingTools button,.listingFoot :is(a,button),.manageDialog button[data-close]{background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;min-width:0;border-radius:10px;padding:0 13px;height:41px;max-width:100%}
+.listingTools label{width:min(100%,380px);color:var(--mute);flex:1 1 230px;max-width:420px}
+.listingTools label input{flex:1;border:0;outline:none;box-shadow:none;padding:0;height:36px}
+.listingTools label:focus-within{border-color:var(--accent)}
+.listingTools button,.listingTools a,.blank a,.blank button,.listingFoot a{color:var(--accent);font-weight:600}
+.manage .scroll{overflow:auto}
+.manage td strong{color:var(--ink)}
+.manage td button,.listingFoot a{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--ink);padding:6px}
+.manage td:first-child button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.manage td button[data-remove],.manage td button[data-remove] i,.manage [role=alert],.state.bad{color:#db4056}
+.manage td button:hover,.formRail a:hover{color:var(--accent);background:var(--tint);border-radius:8px}
+.state.good,.manage [role=status]{background:#09b98d16;color:#05966f}
+.state:before{content:'●';font-size:9px;margin-right:6px}
+.listingFoot{color:var(--mute);background:var(--bg)}
+.listingFoot span{margin-right:auto}
+.listingFoot strong{background:#5a4be5;color:white;border-radius:9px;padding:9px 13px}
+.listingFoot button:disabled{opacity:.45;cursor:default}
+.manage [hidden]{display:none!important}
+.blank{text-align:center;padding:70px 20px;color:var(--mute);border-top:1px solid var(--line)}
+.blank>i{width:37px;height:37px;color:var(--accent);margin-bottom:16px}
+.blank h2{justify-content:center;color:var(--ink);margin-bottom:8px}
+.formRail p,.manageDialog p{color:var(--mute);line-height:1.6}
+.formRail h2{margin-bottom:18px}
+.formRail label,.manageDialog label{font-weight:600;display:block}
+.formRail input,.manageDialog input{display:block;width:100%;margin-top:9px;font-weight:400}
+.formRail a{padding:13px 4px;border-top:1px solid var(--line);font-weight:580}
+.formRail a i:last-child{margin-left:auto}
+.copyTag{justify-content:space-between;padding:13px;margin:16px 0;border-radius:9px;flex-wrap:wrap}
+.copyTag button{font-weight:600}
+.manageDialog{color:var(--ink);width:min(480px,93vw);border-radius:18px;padding:26px;overflow-wrap:anywhere;border:1px solid var(--line)}
+.manageDialog::backdrop{background:#0b153c77;backdrop-filter:blur(3px)}
+.manageDialog form>div,.manageDialog .listingFoot{justify-content:flex-end;margin-top:22px;background:none;padding:0}
+.manageDialog button[name=delete]{background:#cf354d}
+.messageText{white-space:pre-wrap;line-height:1.7;max-height:48vh;overflow:auto}
+@media(max-width:950px){.inboxLayout{grid-template-columns:1fr}.formRail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.formRail{grid-template-columns:1fr}.listingTools,.termTabs,.listingFoot{padding-inline:12px;gap:8px}.termTabs button{font-size:12px;gap:4px;padding-block:12px}.termTabs span{padding:3px 5px}.listingFoot span{width:100%}.blank{padding:36px 15px}.listingTools label{max-width:none}}

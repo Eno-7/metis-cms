@@ -1,0 +1,4 @@
+.contactForm,.contactForm label{display:grid;gap:10px}
+.contactForm{max-width:580px;gap:18px}
+.contactForm :is(input,textarea,button){padding:12px;border:1px solid #9997;border-radius:8px;font:inherit}
+.contactForm button{cursor:pointer;background:#6254e8;color:white}
