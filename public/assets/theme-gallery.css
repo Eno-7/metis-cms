@@ -1,0 +1,33 @@
+.themeTools,.tu-head,.tu-file,.tu-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.themeTools{margin:0 0 12px}
+.themeTools #themeSearch{padding:9px 12px;width:min(100%,230px)}
+.themeGallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,285px),1fr));gap:16px;margin:0}
+.themeGallery .themeCard{background:var(--card);border-radius:10px;border-color:var(--line);margin:0;min-width:0;display:flex;flex-direction:column}
+.themeGallery .themeCard.liveTheme{border-color:var(--mute)}
+.themeGallery [hidden],#themeUpload [hidden]{display:none!important}
+.themeShot{aspect-ratio:1.88;background:var(--bg)}
+.themeShot iframe{width:400%;height:400%;transform:scale(.25)}
+.themeControls{padding:10px 13px;min-height:40px;gap:8px;border-color:var(--line);font-size:12px}
+.themeControls:last-child{margin-top:auto}
+.themeControls strong{font-size:14px;overflow-wrap:anywhere}
+.themeControls a{color:var(--mute)}
+.themeControls a:hover,.tu-actions a:hover{text-decoration:underline}
+.themeControls>button.primary,.themeControls>form button.primary{font-size:12px;padding:7px 10px}
+#themeUpload{width:min(490px,94vw);max-height:92dvh;padding:22px;border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 75px #0b1a322e}
+#themeUpload::backdrop{background:#0b1a325c;backdrop-filter:blur(3px)}
+#themeUpload h2{margin:0;font-size:20px}
+#themeUpload .tu-head button,#themeUpload .tu-file button{display:grid;place-items:center;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:7px;border-radius:7px}
+#themeUpload .tu-drop{display:grid;position:relative;justify-items:center;gap:6px;text-align:center;padding:26px 10px;margin:18px 0 12px;background:var(--bg);border:1.5px dashed var(--mute);border-radius:10px}
+#themeUpload .tu-drop:is(:hover,:focus-within,.over){outline:2px solid var(--mute);outline-offset:2px}
+#themeUpload .tu-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.tu-drop strong{font-size:15px;margin-top:6px}
+.tu-drop small,#themeUpload p{font-size:12px;color:var(--mute);line-height:1.6}
+.tu-file span{flex:1;overflow-wrap:anywhere;font-weight:600}
+.tu-error:not(:empty){margin:12px 0;padding:10px;color:#962d24;background:#ffebe6;border-radius:6px}
+#themeUpload summary{font-weight:600;cursor:pointer;display:list-item}
+.tu-actions{padding-top:16px;margin-top:18px;border-top:1px solid var(--line)}
+.tu-actions a{font-weight:600;color:var(--mute)}
+#themeUpload .tu-actions button{background:#0b1a32;color:white;padding:11px 16px;border-radius:6px;box-shadow:none}
+#themeUpload button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:480px){#themeUpload{padding:16px}.tu-actions button,.themeTools #themeSearch{width:100%}}
+#themeUpload .tu-actions button{justify-content:center}

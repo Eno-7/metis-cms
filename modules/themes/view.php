@@ -1,8 +1,36 @@
 <link rel="stylesheet" href="assets/themes.css?v=tabs2">
-<dialog id="themeUpload"><div class="heading"><h2>Tema yükle</h2><button onclick="this.closest('dialog').close()">✕</button></div>
-<p>Yalnızca güvendiğiniz temaları yükleyin. Tema kökündeki functions.php etkinleştirmeden sonra sunucuda çalışır. ZIP içinde theme.json, şablonlar ve assets klasörü bulunmalı. Paket sınırı 16 MB. Örneği yeni tema olarak yüklemek için theme.json içindeki name ve slug değerlerini değiştirin. Sunucu sınırı <?= e(ini_get('upload_max_filesize')) ?>.</p>
-<form class="row" method="post" enctype="multipart/form-data"><?= tokenField()?><input type="file" name="zip" required accept=".zip"><button>Yükle</button></form>
-<a href="assets/metis-default.zip" download>Metis örnek temasını indir</a></dialog>
+<link rel="stylesheet" href="assets/theme-gallery.css?v=1">
+<script defer src="assets/theme-gallery.js?v=1"></script>
+<?php
+$themeLimit = 16777216;
+foreach (['upload_max_filesize', 'post_max_size'] as $setting) {
+    $bytes = ini_parse_quantity(ini_get($setting));
+    if ($bytes > 0) {
+        $themeLimit = min($themeLimit, $bytes);
+    }
+}
+$limitLabel = $themeLimit % 1048576 === 0 ? ($themeLimit / 1048576).' MB' : floor($themeLimit / 1024).' KB';
+$uploadFailed = isset($_FILES['zip'], $error);
+?>
+<dialog id="themeUpload" aria-labelledby="themeTitle" data-limit="<?= $themeLimit ?>">
+<div class="tu-head"><h2 id="themeTitle">Tema yükle</h2><button type="button" aria-label="Kapat" onclick="this.closest('dialog').close()"><?= icon('x') ?></button></div>
+<form method="post" enctype="multipart/form-data">
+<?= tokenField() ?>
+<label class="tu-drop">
+<input type="file" name="zip" required accept=".zip" aria-label="Tema ZIP dosyasını seç">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg>
+<strong>ZIP dosyasını buraya sürükleyin</strong>
+<span>veya <ins>dosya seçin</ins></span>
+<small>En fazla <?= e($limitLabel) ?><?= $themeLimit < 16777216 ? ' · Sunucu sınırı' : '' ?></small>
+</label>
+<div class="tu-file" hidden><span aria-live="polite"></span><button type="button" id="tu-clear">Kaldır</button></div>
+<div class="tu-error" role="alert"><?= $uploadFailed ? e($error) : '' ?></div>
+<p>Yalnızca güvendiğiniz temaları yükleyin. Etkinleştirdiğinizde temanın <code>functions.php</code> dosyası sunucuda çalışır.</p>
+<details><summary>Paket gereksinimleri</summary>
+<p>ZIP içinde <code>theme.json</code>, şablonlar ve <code>assets</code> klasörü bulunmalı. Örnek temayı kullanırken <code>name</code> ve <code>slug</code> değerlerini değiştirin.</p>
+<p>CMS sınırı 16 MB. Açılmış dosyalar toplam 32 MB, tek dosya 8 MB olabilir.</p></details>
+<div class="tu-actions"><a href="assets/metis-default.zip" download>↓ Örnek temayı indir</a><button class="primary">Temayı yükle</button></div>
+</form></dialog>
 <?php $gallery = ! isset($_GET['design']) && ! isset($_GET['file']); ?>
 <div class="intro"><div><h1><?= $gallery ? 'Site temaları' : 'Tema dosya editörü' ?></h1><p>Sitenin şablonlarını ve görünümünü düzenleyin.</p></div>
 <a href="?page=store&amp;tab=themes">Tema mağazası →</a><button class="primary" onclick="document.querySelector('#themeUpload').showModal()"><?= icon('plus')?>Tema yükle</button></div>
@@ -10,6 +38,8 @@
 <?php if ($gallery) { ?>
 <?php if (isset($_GET['uploaded'])) { ?><p role="status">Tema yüklendi. Yayına almak için Etkinleştir düğmesine basın.</p><?php } ?>
 <?php if (isset($_GET['activated'])) { ?><p role="status">Tema etkinleştirildi. <a href="/" target="_blank">Siteyi aç ↗</a></p><?php } ?>
+<div class="themeTools"><strong>Yüklü temalar (<?= count($choices) ?>)</strong><input hidden type="search" id="themeSearch" placeholder="Tema ara…" aria-label="Tema ara"></div>
+<p hidden id="themeEmpty" role="status">Eşleşen tema bulunamadı.</p>
 <div class="themeGallery">
 <?php foreach ($choices as $id => $choice) {
     $preview = $id < 0 ? publicPath('anasayfa', $lang, $id) : '/?preview=1&design='.$id;
