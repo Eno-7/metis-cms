@@ -26,7 +26,7 @@ $pluginCounts = $db->query('SELECT type, COUNT(*) FROM posts GROUP BY type')->fe
 <script defer src="/assets/plugins.js?v=1"></script>
 <div class="intro plugin-heading">
     <div><h1>İçerik eklentileri</h1><p>Etkinleştirdiğiniz eklentiler Modüller menüsüne eklenir. Devre dışı bıraktığınızda içerikler saklanır ve sitede gizlenir.</p></div>
-    <button type="button" class="primary" id="plugin-create"><?= icon('plus') ?>Yeni içerik türü</button>
+    <a href="?page=store&amp;tab=plugins">Eklenti mağazası →</a><button type="button" class="primary" id="plugin-create"><?= icon('plus') ?>Yeni içerik türü</button>
 </div>
 <div class="plugin-tools">
     <div class="plugin-tabs">

@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+final class MetisStore
+{
+    private const BASE = 'https://api.metiscms.org/v1/';
+
+    private static function fetch(string $endpoint, int $limit, ?string $destination = null): string
+    {
+        if (! function_exists('curl_init')) {
+            throw new RuntimeException('Mağaza için PHP cURL uzantısı gerekli.');
+        }
+        $handle = curl_init(self::BASE.$endpoint);
+        $stream = fopen($destination ?? 'php://memory', 'wb+');
+        if (! $stream) {
+            throw new RuntimeException('Geçici dosya oluşturulamadı.');
+        }
+        try {
+            $received = 0;
+            curl_setopt_array($handle, [
+                CURLOPT_CONNECTTIMEOUT => 3,
+                CURLOPT_TIMEOUT => $destination ? 25 : 6,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_USERAGENT => 'MetisCMS/'.METIS_VERSION,
+                CURLOPT_WRITEFUNCTION => static function (CurlHandle $curl, string $chunk) use (&$received, $limit, $stream): int {
+                    $received += strlen($chunk);
+
+                    return $received > $limit ? 0 : (int) fwrite($stream, $chunk);
+                },
+            ]);
+            if (! curl_exec($handle) || curl_getinfo($handle, CURLINFO_HTTP_CODE) !== 200) {
+                throw new RuntimeException('Metis API’ye ulaşılamadı. Daha sonra tekrar deneyin.');
+            }
+            if ($destination) {
+                return '';
+            }
+            rewind($stream);
+
+            return stream_get_contents($stream);
+        } finally {
+            fclose($stream);
+        }
+    }
+
+    public static function load(string $tab): array
+    {
+        $endpoint = match ($tab) {
+            'updates' => 'core/updates?version='.rawurlencode(METIS_VERSION),
+            'themes','plugins' => $tab
+        };
+        $data = json_decode(self::fetch($endpoint, 1048576), true, 16)['data'] ?? null;
+        $invalid = new RuntimeException('Metis API yanıtı doğrulanamadı.');
+        $version = '/^[0-9]{1,8}(?:\.[0-9]{1,8}){2}$/D';
+        if (! is_array($data)) {
+            throw $invalid;
+        }
+        if ($tab === 'updates') {
+            if (($data['current'] ?? null) !== METIS_VERSION || ($data['channel'] ?? null) !== 'stable' || ! is_string($data['version'] ?? null) || ! preg_match($version, $data['version']) || ($data['update_available'] ?? null) !== version_compare(METIS_VERSION, $data['version'], '<')) {
+                throw $invalid;
+            }
+
+            return ['version' => $data['version'], 'update_available' => $data['update_available']];
+        }
+        if (! array_is_list($data)) {
+            throw $invalid;
+        }
+        $items = [];
+        foreach ($data as $item) {
+            $id = $item['id'] ?? null;
+            if (! is_string($id) || ! preg_match('/^[a-z0-9-]{1,80}$/D', $id) || isset($items[$id]) || ! is_string($item['name'] ?? null) || ! is_string($item['summary'] ?? null)) {
+                throw $invalid;
+            }
+            if ($tab === 'themes') {
+                if (! is_string($item['version'] ?? null) || ! preg_match($version, $item['version']) || ! is_string($item['slug'] ?? null) || ! preg_match('/^[a-z0-9-]{1,80}$/D', $item['slug']) || ! is_string($item['sha256'] ?? null) || ! preg_match('/^[a-f0-9]{64}$/D', $item['sha256']) || ! is_int($item['size'] ?? null) || $item['size'] < 1 || $item['size'] > 16777216 || ($item['download'] ?? null) !== "/v1/themes/$id/download") {
+                    throw $invalid;
+                }
+            } elseif (($item['distribution'] ?? null) !== 'bundled') {
+                throw $invalid;
+            }
+            $items[$id] = $item;
+        }
+
+        return $items;
+    }
+
+    public static function install(array $theme, string $base, array $designs): int
+    {
+        if (! class_exists(ZipArchive::class)) {
+            throw new RuntimeException('PHP ZIP uzantısı gerekli.');
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'metis-');
+        if (! $tmp) {
+            throw new RuntimeException('Geçici dizine yazılamıyor.');
+        }
+        try {
+            self::fetch('themes/'.$theme['id'].'/download', $theme['size'], $tmp);
+            $zip = new ZipArchive;
+            if (! hash_equals($theme['sha256'], hash_file('sha256', $tmp)) || $zip->open($tmp) !== true) {
+                throw new RuntimeException('Paket doğrulanamadı.');
+            }
+            try {
+                if ($zip->numFiles > 1000) {
+                    throw new RuntimeException('Paket dosya sınırını aşıyor.');
+                }
+                $meta = json_decode($zip->getFromName('theme.json', 65536, ZipArchive::FL_NODIR) ?: '{}', true);
+                if (($meta['slug'] ?? null) !== $theme['slug'] || ($meta['version'] ?? null) !== $theme['version']) {
+                    throw new RuntimeException('Tema bilgileri katalogla eşleşmiyor.');
+                }
+                require_once dirname(__DIR__).'/themes/upload.php';
+
+                return installTheme($zip, $base, $designs);
+            } finally {
+                $zip->close();
+            }
+        } finally {
+            unlink($tmp);
+        }
+    }
+}

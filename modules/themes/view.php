@@ -5,7 +5,7 @@
 <a href="assets/metis-default.zip" download>Metis örnek temasını indir</a></dialog>
 <?php $gallery = ! isset($_GET['design']) && ! isset($_GET['file']); ?>
 <div class="intro"><div><h1><?= $gallery ? 'Site temaları' : 'Tema dosya editörü' ?></h1><p>Sitenin şablonlarını ve görünümünü düzenleyin.</p></div>
-<button class="primary" onclick="document.querySelector('#themeUpload').showModal()"><?= icon('plus')?>Tema yükle</button></div>
+<a href="?page=store&amp;tab=themes">Tema mağazası →</a><button class="primary" onclick="document.querySelector('#themeUpload').showModal()"><?= icon('plus')?>Tema yükle</button></div>
 <?php if (isset($error)) { ?><p role="alert"><?= e($error)?></p><?php } elseif (isset($_GET['saved'])) { ?><div id="toast">Dosya kaydedildi.</div><script>setTimeout(()=>document.querySelector('#toast')?.remove(),2200)</script><?php } ?>
 <?php if ($gallery) { ?>
 <?php if (isset($_GET['uploaded'])) { ?><p role="status">Tema yüklendi. Yayına almak için Etkinleştir düğmesine basın.</p><?php } ?>
