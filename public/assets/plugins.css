@@ -5,7 +5,7 @@
 .plugin-tabs{gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
 .plugin-tabs a{padding:8px 13px;font-weight:600;color:var(--mute);border-radius:8px}
 .plugin-tabs span{font-size:11px;background:var(--bg);padding:2px 6px;border-radius:12px}
-.plugin-tabs a[aria-current],.plugin-tabs a:hover{background:#6557fb16;color:var(--plugin-accent)}
+.plugin-tabs a[aria-current],.plugin-tabs a:hover{background:#31445a16;color:var(--plugin-accent)}
 .plugin-tabs [aria-current] span{background:var(--purple);color:white}
 .plugin-tools,.plugin-grid{--plugin-accent:#5145cf}
 .dark .plugin-tools,.dark .plugin-grid{--plugin-accent:#b7b0ff}
@@ -16,7 +16,7 @@
 .plugin-card:not([hidden]){display:flex;flex-direction:column}
 .plugin-card{padding:22px;overflow-wrap:anywhere}
 .plugin-top{gap:12px}
-.plugin-icon{display:grid;place-items:center;flex:none;width:45px;height:45px;border-radius:13px;background:#7265ff1c;color:var(--plugin-accent)}
+.plugin-icon{display:grid;place-items:center;flex:none;width:45px;height:45px;border-radius:13px;background:#5361771c;color:var(--plugin-accent)}
 .plugin-icon i{width:23px;height:23px}
 .plugin-card:has(button[value=product],button[value=news],button[value=event]) .plugin-icon{background:#129eff1a;color:#308ce5}
 .plugin-card:has(button[value=brand],button[value=reference],button[value=board]) .plugin-icon{background:#10b89c18;color:#0fa38a}
@@ -33,7 +33,7 @@
 .plugin-card a:hover{text-decoration:underline}
 .plugin-card form button,#newtype form button:last-child{padding:9px 14px;border-radius:9px;font-weight:600;background:var(--purple);color:white;border:1px solid transparent}
 .plugin-card:has(.enabled) button{color:var(--ink);background:var(--card);border-color:var(--line)}
-.plugin-card form button:hover{box-shadow:0 0 0 3px #786ef720;border-color:var(--purple)}
+.plugin-card form button:hover{box-shadow:0 0 0 3px #53617720;border-color:var(--purple)}
 #newtype{border-radius:16px;width:min(420px,94vw)}
 #newtype input{width:100%;margin-top:8px}
 #newtype [role=alert]{color:#df5050}

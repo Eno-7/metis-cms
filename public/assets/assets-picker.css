@@ -1,22 +1,22 @@
 #editor .rail{min-width:0;display:grid;gap:16px}
 #editor .rail section{margin:0;min-width:0;padding:21px}
 #editor .rail h2{display:flex;align-items:center;gap:9px;font-size:17px;margin:0 0 16px}
-#editor .rail h2 i{color:#6559ed}
+#editor .rail h2 i{color:#31445a}
 #editor .rail .switch{margin:0;align-items:center;justify-content:space-between;flex-direction:row-reverse}
 #editor .rail .switch input{margin:0}
 #editor .rail [hidden],#dropzone[hidden]{display:none!important}
-.assetZone,#dropzone,.filePicker{border:1.5px dashed #b9b8f1;background:linear-gradient(135deg,#6156ed0a,#748aff13);border-radius:12px;cursor:pointer}
+.assetZone,#dropzone,.filePicker{border:1.5px dashed #b9b8f1;background:linear-gradient(135deg,#31445a0a,#748aff13);border-radius:12px;cursor:pointer}
 .assetZone{display:grid;width:100%;min-height:142px;place-items:center;overflow:hidden;padding:0;color:var(--ink)}
 .assetZone span{display:grid;justify-items:center;gap:6px;padding:18px 6px;font-size:13px}
-.assetZone span i,#dropzone i{width:26px;height:26px;color:#6554ed;margin-bottom:5px}
-.assetZone:hover,.assetZone.over,#dropzone:hover,.filePicker:hover{border-color:#6657ef;background:#6457ed12}
+.assetZone span i,#dropzone i{width:26px;height:26px;color:#31445a;margin-bottom:5px}
+.assetZone:hover,.assetZone.over,#dropzone:hover,.filePicker:hover{border-color:#31445a;background:#31445a12}
 .assetZone img{width:100%;height:164px;object-fit:contain}
 [data-asset=brand_logo] .assetZone img{height:112px;padding:12px}
 .assetInfo,.assetZone small,.priceCard small{color:var(--mute);font-size:12px;font-weight:450}
 .assetInfo{margin:10px 0 14px;overflow-wrap:anywhere}
 .assetTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.assetTools button,.filePicker{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 12px;color:#6252df;font-weight:600;font-size:13px;border-radius:9px}
-.assetTools [data-library]{flex:1;background:#6454e912;border:1px solid #6556ec25}
+.assetTools button,.filePicker{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 12px;color:#31445a;font-weight:600;font-size:13px;border-radius:9px}
+.assetTools [data-library]{flex:1;background:#31445a12;border:1px solid #31445a25}
 .assetTools .assetClear{color:#c93756}
 .money{position:relative;display:block}
 .money b{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mute)}
@@ -24,6 +24,6 @@
 #editor .money input{padding-right:36px}
 .filePicker,#dropzone{position:relative;overflow:hidden}
 .filePicker input[type=file],#dropzone input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.filePicker:focus-within,#dropzone:focus-within{outline:2px solid #6454e9}
+.filePicker:focus-within,#dropzone:focus-within{outline:2px solid #31445a}
 #dropzone .primary{pointer-events:none}
 .list-cover{width:44px;height:44px;object-fit:cover;border-radius:10px}

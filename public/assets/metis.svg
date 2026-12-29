@@ -1,20 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="222" height="48" viewBox="0 0 222 48" role="img" aria-label="Metis CMS">
-<title>Metis CMS</title>
-<defs>
-  <linearGradient id="fold" x1="0" y1="0" x2="0.8" y2="1">
-    <stop stop-color="#ae99ff"/><stop offset="1" stop-color="#6652ff"/>
-  </linearGradient>
-</defs>
-<path fill="#5241d8" d="M5 9 24 28 43 9v29l-9 5V28L24 38 14 28v10l-9 5Z"/>
-<path fill="url(#fold)" d="M5 43V9l6-3 13 13 13-13 6 3-19 20-10-10v19Z"/>
-<path fill="#39d5cc" d="M34 24l9-9v23l-9 5Z"/>
-<g fill="#ffffff" transform="translate(53 0)">
-  <path d="M0 36V14h6v2.6C9 12.6 16 12 19 17c4-5.5 15-5 15 5v14h-6.4V23c0-5.6-7.4-5.4-7.4.5V36h-6.4V23c0-5.6-7.4-5.4-7.4.5V36Z"/>
-  <path fill-rule="evenodd" d="M59 27H43.4c1 4.8 7.6 5.9 11.1 2.2l3.7 3.6C51 40.6 37 36.4 37 25c0-15.7 23.5-15.9 22 2Zm-15.6-4.2h9.5c-.4-5.6-8.7-5.8-9.5 0Z"/>
-  <path d="M64 8h6.5v6H76v5.3h-5.5v9c0 2.8 2.3 3.2 5 2.3l1 5C69 38.5 64 35.5 64 29v-9.7h-3.3V14H64Z"/>
-  <circle cx="83" cy="7.6" r="3.7"/><path d="M79.8 14h6.4v22h-6.4Z"/>
-  <path d="M106.5 16l-2.4 4.3c-4.5-2.9-9.1-2.3-9.1-.3 0 3.3 12.5 1.2 12.5 9.3 0 7.9-11.1 9.7-18.9 4.6l2.5-4.6c4.3 3.1 10 3.2 10 .6 0-3.4-12-1.2-12-9.2 0-7.4 9.6-9.3 17.4-4.7Z"/>
-</g>
-<g fill="none" stroke="#c2c8fa" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M182 20a6 6 0 1 0 0 9M188 31V18l5.5 8 5.5-8v13M215 19.5c-3-2.7-9-2-9 1.4 0 4.1 9.5 2.2 9.5 6.9 0 3.7-6.1 4.7-10 1.7"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 321 54" width="321" height="54"><title>Metis CMS</title><g transform="translate(1 1)">
+  <path fill="#0b1a32" d="M1 45 16 7Q17 4 20 4H34Q37 4 36 7L21 45Q20 48 17 48H3Q0 48 1 45Z"/>
+  <path fill="#536177" d="M25 41 37 11Q38 9 40 10L51 16Q53 17 52 20L42 46Q41 49 38 48L26 44Q24 43 25 41Z"/>
+  <path fill="#cbbfb6" d="M47 45 58 16Q59 13 62 12L76 8Q80 7 79 10L65 46Q64 48 61 48H49Q46 48 47 45Z"/>
+</g><g transform="translate(96 0)" fill="none" stroke="#0b1a32" stroke-width="6.9" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M3.5 42V18M3.5 28C3.5 13 23 13 23 27V42M23 28C23 13 42.5 13 42.5 27V42"/>
+ <path d="M76 39Q72 44 65 44C48 44 47 16 65 16Q78 16 78 29H52"/>
+ <path d="M91 7V35Q91 46 102 43M85 18H101M112 18V42"/>
+ <circle cx="112" cy="6.5" r="4.4" fill="#0b1a32" stroke="none"/>
+ <path d="M142 20C136 14 123 15 123 23C123 31 143 28 143 36C143 45 129 46 122 40"/>
+</g><text x="252" y="36" font-family="Arial,sans-serif" font-weight="700" font-size="28" fill="#536177">CMS</text></svg>

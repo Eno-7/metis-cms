@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><title>Metis CMS</title><rect width="48" height="48" rx="11" fill="#101939"/><defs>
-  <linearGradient id="fold" x1="0" y1="0" x2="0.8" y2="1">
-    <stop stop-color="#ae99ff"/><stop offset="1" stop-color="#6652ff"/>
-  </linearGradient>
-</defs>
-<path fill="#5241d8" d="M5 9 24 28 43 9v29l-9 5V28L24 38 14 28v10l-9 5Z"/>
-<path fill="url(#fold)" d="M5 43V9l6-3 13 13 13-13 6 3-19 20-10-10v19Z"/>
-<path fill="#39d5cc" d="M34 24l9-9v23l-9 5Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88"><rect width="88" height="88" rx="20" fill="#fbf9f6"/><g transform="translate(3 17)"><g transform="translate(1 1)">
+  <path fill="#0b1a32" d="M1 45 16 7Q17 4 20 4H34Q37 4 36 7L21 45Q20 48 17 48H3Q0 48 1 45Z"/>
+  <path fill="#536177" d="M25 41 37 11Q38 9 40 10L51 16Q53 17 52 20L42 46Q41 49 38 48L26 44Q24 43 25 41Z"/>
+  <path fill="#cbbfb6" d="M47 45 58 16Q59 13 62 12L76 8Q80 7 79 10L65 46Q64 48 61 48H49Q46 48 47 45Z"/>
+</g></g></svg>
