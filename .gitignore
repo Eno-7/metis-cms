@@ -9,3 +9,4 @@
 *.key
 *.pem
 .idea/
+/content/plugins/

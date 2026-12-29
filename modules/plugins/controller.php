@@ -1,5 +1,33 @@
 <?php
 
+$pluginError = null;
+if (isset($_POST['operation'])) {
+    try {
+        $action = $_POST['operation'];
+        $file = null;
+        if ($action === 'install') {
+            $upload = $_FILES['package'] ?? [];
+            if (($upload['error'] ?? 1) !== UPLOAD_ERR_OK || ! is_uploaded_file($upload['tmp_name'])) {
+                throw new RuntimeException('ZIP yüklenemedi. Sunucu yükleme sınırını kontrol edin.');
+            }
+            $file = $upload['tmp_name'];
+        }
+        $packages->change($action, $_POST['slug'] ?? '', $file);
+        redirectTo('page=plugins&done=1');
+    } catch (Throwable $exception) {
+        $pluginError = get_class($exception) === RuntimeException::class ? $exception->getMessage() : 'İşlem tamamlanamadı. Sunucu kayıtlarını kontrol edin.';
+        error_log($exception->getMessage());
+    }
+
+    return;
+}
+if (is_string($_GET['manage'] ?? null) && $extensions->hasAdmin($_GET['manage'])) {
+    $managed = $_GET['manage'];
+    $current['title'] = $registry[$managed]['name'];
+    $pluginOutput = $extensions->admin($managed);
+
+    return;
+}
 if ($_POST) {
     if (isset($_POST['toggle']) && isset($catalog[$_POST['toggle']])) {
         $key = $_POST['toggle'];
@@ -17,5 +45,5 @@ if ($_POST) {
         $enabled[] = $key;
     }
     saveOption($db, 'enabled', json_encode(array_values($enabled)));
-    redirectTo('page=plugins');
+    redirectTo('page=plugins&tab=content');
 }

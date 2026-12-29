@@ -60,3 +60,16 @@ if ($tab === 'updates' && ! $storeStale && isset($_POST['upgrade'])) {
         $storeError = $error instanceof RuntimeException && ! ($error instanceof PDOException) ? $error->getMessage() : 'Güncelleme tamamlanamadı. Sunucu kayıtlarını kontrol edin.';
     }
 }
+
+if ($tab==='plugins' && !$storeStale && isset($_POST['install'])) {
+    try {
+        $entry=$storeItems[$_POST['install']] ?? null;
+        if (($entry['distribution'] ?? '')!=='signed' || $entry['sha256']!==($_POST['digest'] ?? '')) {
+            throw new RuntimeException('Paket değişti. Kataloğu yenileyin.');
+        }
+        MetisStore::plugin($entry,$packages);
+        redirectTo('page=plugins&done=1');
+    } catch (Throwable $error) {
+        $storeError=get_class($error)===RuntimeException::class?$error->getMessage():'Kurulum tamamlanamadı.';
+    }
+}

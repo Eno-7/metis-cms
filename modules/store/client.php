@@ -51,7 +51,7 @@ final class MetisStore
     {
         $endpoint = match ($tab) {
             'updates' => 'core/updates?version='.rawurlencode(METIS_VERSION),
-            'themes','plugins' => $tab
+            'themes','plugins','extensions' => $tab
         };
         $data = json_decode(self::fetch($endpoint, 1048576), true, 16)['data'] ?? null;
         $invalid = new RuntimeException('Metis API yanıtı doğrulanamadı.');
@@ -88,17 +88,45 @@ final class MetisStore
             if (! is_string($id) || ! preg_match('/^[a-z0-9-]{1,80}$/D', $id) || isset($items[$id]) || ! is_string($item['name'] ?? null) || ! is_string($item['summary'] ?? null)) {
                 throw $invalid;
             }
-            if ($tab === 'themes') {
-                if (! is_string($item['version'] ?? null) || ! preg_match($version, $item['version']) || ! is_string($item['slug'] ?? null) || ! preg_match('/^[a-z0-9-]{1,80}$/D', $item['slug']) || ! is_string($item['sha256'] ?? null) || ! preg_match('/^[a-f0-9]{64}$/D', $item['sha256']) || ! is_int($item['size'] ?? null) || $item['size'] < 1 || $item['size'] > 16777216 || ($item['download'] ?? null) !== "/v1/themes/$id/download") {
+            if ($tab === 'themes' || $tab === 'extensions') {
+                if (! is_string($item['version'] ?? null) || ! preg_match($version, $item['version']) || ! is_string($item['slug'] ?? null) || ! preg_match('/^[a-z0-9-]{1,80}$/D', $item['slug']) || ! is_string($item['sha256'] ?? null) || ! preg_match('/^[a-f0-9]{64}$/D', $item['sha256']) || ! is_int($item['size'] ?? null) || $item['size'] < 1 || $item['size'] > 16777216 || ($item['download'] ?? null) !== "/v1/$tab/$id/download") {
                     throw $invalid;
                 }
             } elseif (($item['distribution'] ?? null) !== 'bundled') {
                 throw $invalid;
             }
+            if ($tab === 'extensions') {
+                $item['distribution'] = 'signed';
+            }
             $items[$id] = $item;
         }
 
+        if ($tab === 'plugins') {
+            try {
+                return self::load('extensions') + $items;
+            } catch (RuntimeException) {
+                // Older API servers only know built-in content types.
+            }
+        }
+
         return $items;
+    }
+
+    public static function plugin(array $item, PluginPackages $packages): void
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'metis-plugin-');
+        if (! $tmp) {
+            throw new RuntimeException('Geçici dosya oluşturulamadı.');
+        }
+        try {
+            self::fetch('extensions/'.$item['id'].'/download', PluginPackages::LIMIT, $tmp);
+            if (filesize($tmp) !== $item['size'] || ! hash_equals($item['sha256'], hash_file('sha256', $tmp))) {
+                throw new RuntimeException('İndirme doğrulanamadı.');
+            }
+            $packages->change('install', $item['id'], $tmp, $item['version']);
+        } finally {
+            unlink($tmp);
+        }
     }
 
     public static function upgrade(PDO $db, array $signed): void

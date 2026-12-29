@@ -151,6 +151,12 @@ function cleanHtml(string $html, bool $formFields = false): string
 
     return $render($doc->getElementsByTagName('body')->item(0));
 }
+require_once $root.'/modules/plugins/runtime.php';
+$packages = new PluginPackages($db,$root.'/content/plugins');
+$registry = json_decode($options['plugins.registry'] ?? '{}',true,32,JSON_THROW_ON_ERROR);
+$recovery = $isAdmin && ($_GET['page'] ?? '')==='plugins' && isset($_GET['safe']);
+$extensions = new PluginRuntime($db,$packages,$recovery ? [] : $registry);
+$extensions->dispatch($path);
 $siteBase = $seo['url'];
 require $root.'/modules/themes/urls.php';
 require $root.'/modules/terms/products.php';

@@ -131,6 +131,7 @@ $markup = preg_replace_callback('~{{theme:([a-zA-Z0-9_-]+)}}~', static function 
 foreach (['cover' => $post['cover'] ?? 0, 'logo' => $site['logo'] ?? 0, 'price' => isset($post['price_kurus'])] as $field => $present) {
     $markup = preg_replace('~{{#has_'.$field.'}}(.*?){{/has_'.$field.'}}~s', $present ? '$1' : '', $markup);
 }
+$values += $extensions->blocks($markup,$templates);
 $markup = contentLoops($db, $markup, $types, $designId, $lang, $categoryName ?? null);
 ?>
 <!doctype html>
@@ -145,6 +146,7 @@ $markup = contentLoops($db, $markup, $types, $designId, $lang, $categoryName ?? 
 <link rel="stylesheet" href="<?= e($assetUrl.$style) ?>">
 <?php }
 } ?>
+<?= $extensions->assets($nonce) ?>
 </head><body data-assets="<?= e($assetUrl) ?>">
 <?= str_replace('src="?media=', 'src="/?media=', strtr($markup, $values)) ?>
 <?php foreach ($scripts as $script => $attribute) { ?>

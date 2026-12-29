@@ -4,7 +4,7 @@
     dialog.querySelector('.close').onclick = () => dialog.close();
     if (dialog.querySelector('[role="alert"]') || location.hash === '#newtype') dialog.showModal();
 
-    document.querySelectorAll('a[href="?page=plugins#newtype"]').forEach(link => {
+    document.querySelectorAll('a[href="?page=plugins&tab=content#newtype"]').forEach(link => {
         link.addEventListener('click', event => {
             event.preventDefault();
             dialog.showModal();

@@ -1,0 +1,31 @@
+.extensions{color:var(--ink,inherit);line-height:1.6}
+.extensions h1,.extensions h2{margin:12px 0 5px}
+.extensions h2{font-size:18px}
+.extensions p{margin:8px 0 18px}
+.ext-head,.extensions form{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.ext-head{justify-content:space-between;margin:22px 0}
+.extensions a:not(.primary),.extensions button:not(.primary),.extensions summary{font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px;margin-right:8px}
+.extensions .primary,.extensions [aria-current]{background:#102139;color:white;border-radius:7px;padding:10px 16px;text-decoration:none!important}
+.extensions input,.extensions textarea,.extensions select{padding:10px;border-radius:8px;border:1px solid #ccd2db;max-width:100%;min-width:0}
+.ext-box{padding:22px;margin:16px 0;border:1px solid #c5c2bd80;background:var(--card,#fff);border-radius:12px;overflow-wrap:anywhere}
+.ext-row{display:grid;grid-template-columns:1fr 2fr 1fr;gap:20px;padding:17px 0;align-items:center}
+.ext-row+.ext-row{border-top:1px solid #c5c2bd80}
+.extensions code,.extensions [role=status]{display:inline-block;background:#edf4ef;color:#275945;border-radius:6px;padding:6px;margin-top:8px}
+.extensions [role=alert]{color:#ac3737}
+.extensions input[type=file]{padding:16px;border:1px dashed #9aabbb;flex:1;min-width:min(230px,100%)}
+.extensions ::file-selector-button{border:none;border-radius:6px;background:#e9e4dc;padding:10px 16px;cursor:pointer;margin-right:14px}
+@media(max-width:850px){.ext-row{grid-template-columns:1fr;gap:8px}.ext-box{padding:14px}}
+.ext-state{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;margin-bottom:7px;border-radius:20px;background:#eeeae5;color:#525a67;font-size:12px}
+.ext-state.enabled{color:#225d46;background:#e3f2eb}
+.ext-state:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.extensions .ext-row a,.extensions .ext-row button,.extensions .ext-row summary{font-size:13px;text-decoration:none!important}
+.ext-row form{gap:5px}
+.ext-row form button:hover,.ext-row form a:hover{color:#947451}
+.ext-row form button[value=delete]{color:#a53627}
+.ext-scroll{overflow:auto}
+.ext-calendar{width:100%;border-spacing:4px;border-collapse:separate;font-size:12px;text-align:center}
+.ext-calendar td,.ext-calendar th{border:0;border-radius:6px;white-space:nowrap;padding:10px 6px;text-align:center}
+.ext-calendar .pending{background:#f8e7ca;color:#6b441a}
+.ext-calendar .confirmed{background:#122439;color:#fff}
+.ext-calendar .closed{background:#e1dedc;color:#555}
+.ext-calendar .free{background:#eaf4ee;color:#29513f}

@@ -1,4 +1,9 @@
 <?php
+if (isset($managed) || ($_GET['tab'] ?? '') !== 'content') {
+    require __DIR__.'/manager.php';
+
+    return;
+}
 $pluginInfo = [
     'service' => ['briefcase-business', 'Hizmetlerinizi kapak görseli, açıklama ve detay sayfasıyla tanıtın.'],
     'product' => ['package', 'Ürün kataloğunuzu oluşturun, fiyatları ve ürün kategorilerini yönetin.'],
@@ -23,15 +28,15 @@ $pluginFilter = in_array($_GET['filter'] ?? '', array_keys($pluginTabs), true) ?
 $pluginCounts = $db->query('SELECT type, COUNT(*) FROM posts GROUP BY type')->fetchAll(PDO::FETCH_KEY_PAIR);
 ?>
 <link rel="stylesheet" href="/assets/plugins.css?v=1">
-<script defer src="/assets/plugins.js?v=1"></script>
+<script defer src="/assets/plugins.js?v=2"></script>
 <div class="intro plugin-heading">
-    <div><h1>İçerik eklentileri</h1><p>Etkinleştirdiğiniz eklentiler Modüller menüsüne eklenir. Devre dışı bıraktığınızda içerikler saklanır ve sitede gizlenir.</p></div>
+    <div><h1>İçerik modülleri</h1><p>Etkinleştirdiğiniz eklentiler Modüller menüsüne eklenir. Devre dışı bıraktığınızda içerikler saklanır ve sitede gizlenir.</p></div>
     <a href="?page=store&amp;tab=plugins">Eklenti mağazası →</a><button type="button" class="primary" id="plugin-create"><?= icon('plus') ?>Yeni içerik türü</button>
 </div>
 <div class="plugin-tools">
     <div class="plugin-tabs">
         <?php foreach ($pluginTabs as $key => [$title, $count]) { ?>
-            <a href="?page=plugins&amp;filter=<?= $key ?>" <?= $key === $pluginFilter ? 'aria-current="page"' : '' ?>><?= $title ?><span><?= $count ?></span></a>
+            <a href="?page=plugins&amp;tab=content&amp;filter=<?= $key ?>" <?= $key === $pluginFilter ? 'aria-current="page"' : '' ?>><?= $title ?><span><?= $count ?></span></a>
         <?php } ?>
     </div>
     <label><?= icon('search') ?><input type="search" id="plugin-search" placeholder="Eklenti ara…" aria-label="Eklenti ara"></label>

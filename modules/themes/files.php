@@ -7,7 +7,7 @@ function siteFiles(int $id, ?array $design): array
     if (isset($design['directory'])) {
         $directory = $design['directory'];
         $files = [];
-        foreach (['*.tpl', 'templates/*.tpl', 'menus/*.tpl', 'components/*.tpl', 'modules/*.tpl', 'parts/*.tpl', 'pages/*.tpl', 'assets/css/style.css'] as $pattern) {
+        foreach (['*.tpl', 'plugins/*/*.tpl', 'templates/*.tpl', 'menus/*.tpl', 'components/*.tpl', 'modules/*.tpl', 'parts/*.tpl', 'pages/*.tpl', 'assets/css/style.css'] as $pattern) {
             foreach (glob($directory.'/'.$pattern) as $file) {
                 if (is_file($file) && ! is_link($file)) {
                     $files[substr($file, strlen($directory) + 1)] = file_get_contents($file);

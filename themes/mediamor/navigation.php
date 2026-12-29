@@ -10,7 +10,12 @@ foreach (array_diff_key($types, ['post' => 1, 'page' => 1]) as $code => $label) 
     $extra[$label] = "page=content&type=$code";
 }
 $groups[] = ['Görünüm', 'layers', ['Temalar' => 'page=themes', 'Tema mağazası' => 'page=store&tab=themes', 'Slider' => 'page=slider', 'Menüler' => 'page=menus']];
-$groups[] = ['Eklentiler', 'package', ['Yüklü eklentiler' => 'page=plugins', 'Eklenti mağazası' => 'page=store&tab=plugins', 'Yeni içerik türü' => 'page=plugins#newtype']];
+$groups[] = ['Eklentiler', 'package', ['Yüklü eklentiler' => 'page=plugins', 'Eklenti mağazası' => 'page=store&tab=plugins', 'İçerik modülleri' => 'page=plugins&tab=content', 'Yeni içerik türü' => 'page=plugins&tab=content#newtype']];
+foreach ($registry as $slug => $info) {
+    if ($extensions->hasAdmin($slug)) {
+        $extra[$info['name']] = 'page=plugins&manage='.$slug;
+    }
+}
 $groups[] = ['Araçlar', 'briefcase-business', ['Dışa aktar' => 'page=tools', 'Site sağlığı' => 'page=tools&health=1']];
 $groups[] = ['Ayarlar', 'settings', ['Genel Ayarlar' => 'page=general', 'SEO Ayarları' => 'page=seo', 'Tartışma' => 'page=tools&discussion=1']];
 if (isset($types['product'])) {

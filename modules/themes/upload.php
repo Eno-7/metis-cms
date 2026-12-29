@@ -34,7 +34,7 @@ function installTheme(ZipArchive $zip, string $base, array $designs): int
             $path = substr($entry, strlen($prefix));
             $allowed = str_starts_with($path, 'assets/')
                 ? themeAssetPath(substr($path, 7))
-                : preg_match('~^(?:functions\.php|(?:theme|content|slider)\.json|(?:(?:parts|pages|templates|modules|menus|components)/)?[a-z0-9_-]+\.tpl)$~D', $path);
+                : preg_match('~^(?:functions\.php|(?:theme|content|slider)\.json|(?:(?:parts|pages|templates|modules|menus|components|plugins/[a-z0-9-]+)/)?[a-z0-9_-]+\.tpl)$~D', $path);
             if (! str_starts_with($entry, $prefix) || ! $allowed || isset($created[strtolower($path)])) {
                 throw new InvalidArgumentException('Desteklenmeyen veya tekrarlanan dosya: '.$entry);
             }

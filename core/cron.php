@@ -12,6 +12,13 @@ if (($argv[1] ?? '') === '--recover') {
     exit("Dosyalar geri yüklendi.\n");
 }
 $db = mysqlConnection(require dirname(__DIR__).'/config/database.php');
+if (($argv[1] ?? '') === '--plugins') {
+    require dirname(__DIR__).'/modules/plugins/runtime.php';
+    $registry = json_decode($db->query("SELECT value FROM options WHERE `key`='plugins.registry'")->fetchColumn() ?: '{}', true, 32, JSON_THROW_ON_ERROR);
+    $plugins = new PluginRuntime($db, new PluginPackages($db, dirname(__DIR__).'/content/plugins'), $registry);
+    $plugins->hook('cron', time());
+    exit;
+}
 $policy = $db->query("SELECT value FROM options WHERE `key`='update.policy'")->fetchColumn();
 if (! in_array($policy, ['all', 'security'], true)) {
     exit("Manuel kontrol etkin.\n");
