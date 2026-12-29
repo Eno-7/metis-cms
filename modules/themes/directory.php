@@ -3,7 +3,11 @@
 function directoryThemes(string $root): array
 {
     $themes = [];
-    foreach (glob($root.'/themes/*/theme.json') as $manifest) {
+    $manifests = array_merge(
+        glob($root.'/themes/*/theme.json') ?: [],
+        glob($root.'/content/themes/*/theme.json') ?: []
+    );
+    foreach ($manifests as $manifest) {
         $data = json_decode(file_get_contents($manifest), true);
         $folder = basename(dirname($manifest));
         $id = match (true) {
@@ -11,7 +15,7 @@ function directoryThemes(string $root): array
             preg_match('/^bundle-[0-9]+$/D', $folder) === 1 => (int) substr($folder, 6),
             default => $data['id'] ?? (-100000000 - hexdec(substr(hash('sha256', $folder), 0, 7))),
         };
-        if (! is_int($id) || $id >= 0 || ! is_string($data['name'] ?? null) || ! is_array($data['pages'] ?? []) || ! is_file(dirname($manifest).'/home.tpl')) {
+        if (! is_int($id) || isset($themes[$id]) || $id >= 0 || ! is_string($data['name'] ?? null) || ! is_array($data['pages'] ?? []) || ! is_file(dirname($manifest).'/home.tpl')) {
             continue;
         }
         $themes[$id] = ['directory' => dirname($manifest), 'id' => $id] + $data;

@@ -31,7 +31,7 @@
 <nav><?php require __DIR__.'/navigation.php'; ?></nav></header>
 <main><div class="crumb"><a href="/?page=dashboard"><?= icon('layout-dashboard')?> Ana sayfa</a> › <strong><?= e($current['title'])?></strong></div>
 <?php require $view ?>
-<footer class="metis-credit">Metis CMS <span>·</span> Developed by Mediamor</footer>
+<footer class="metis-credit">Metis CMS v<?= METIS_VERSION ?> <span>·</span> Developed by Mediamor</footer>
 </main>
 <dialog id="library" data-token="<?= e($_SESSION['token'])?>">
 <div class="heading"><h2>Ortam kütüphanesi</h2><button aria-label="Kapat" onclick="this.closest('dialog').close()">✕</button></div>

@@ -66,7 +66,7 @@ if (isset($_FILES['zip'])) {
         }
         if ($zip->numFiles !== 3) {
             require_once __DIR__.'/upload.php';
-            $uploaded = installTheme($zip, $root.'/themes', $designs);
+            $uploaded = installTheme($zip, $root.'/content/themes', $designs);
             redirectTo('page=themes&uploaded='.$uploaded);
         }
         $entry = $zip->locateName('home.tpl') !== false ? 'home.tpl' : 'index.html';

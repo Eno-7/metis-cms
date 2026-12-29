@@ -1,0 +1,12 @@
+# Metis CMS
+
+## 1.1.0
+
+- Sürüm numarası panelde, site sağlığında ve kurulum ekranında görünür.
+- Yönetim yönlendirmesi admin/router.php, çekirdek işleyişi core/runtime.php dosyasına taşındı.
+- Yeni temalar content/themes/ içine kurulur. Önceki themes/ dizini aynı tema kimlikleriyle okunur. Çakışmada eski kayıt önceliklidir.
+- Geçişte MySQL şeması, tema klasörleri ve site ayarları değişmez.
+
+## 1.0.0
+
+- İlk sürüm kaydı. MySQL kurulumu, TPL temaları ve yönetim paneli.

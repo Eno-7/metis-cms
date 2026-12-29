@@ -25,4 +25,4 @@
 <?php if ($setup) { ?><label>Parolayı tekrarlayın<input type="password" name="confirm" minlength="12" autocomplete="new-password" required></label><?php } ?></div>
 <?php if ($setup) { ?><p>Metis kurumsal teması etkin olarak kurulacak.</p><?php } ?>
 <button <?= $setup ? ($missing ? 'disabled' : '') : 'name="login"'?>><?= $setup ? 'Bağlan ve kurulumu tamamla' : 'Giriş yap'?>　→</button>
-</form><footer>Metis CMS · Developed by Mediamor</footer></main></body></html>
+</form><footer>Metis CMS v<?= METIS_VERSION ?> · Developed by Mediamor</footer></main></body></html>

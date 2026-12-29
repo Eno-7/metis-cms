@@ -19,8 +19,8 @@ foreach (['pdo_mysql', 'mbstring', 'dom', 'fileinfo', 'zip'] as $extension) {
 if (! is_writable($root.'/config')) {
     $missing[] = 'config yazma izni';
 }
-if (! is_writable($root.'/themes')) {
-    $missing[] = 'themes yazma izni';
+if (! is_writable($root.'/content/themes')) {
+    $missing[] = 'content/themes yazma izni';
 }
 if (PHP_VERSION_ID < 80300) {
     $missing[] = 'PHP 8.3+';

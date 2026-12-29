@@ -1,5 +1,7 @@
 Options -Indexes
 RewriteEngine On
+RewriteRule ^admin/?$ index.php [END,QSA]
+RewriteRule ^(?:\.git|core(?:\.php)?(?:/|$)|admin/[^/]|content(?:/|$)) - [F,L,NC]
 RewriteRule ^(?:config|database|themes|modules|public)(?:/|$) - [F,L,NC]
 RewriteRule ^assets/(.*)$ public/assets/$1 [END]
 RewriteRule ^index\.php$ - [L]
