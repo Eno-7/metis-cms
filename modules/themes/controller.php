@@ -47,6 +47,12 @@ if (isset($_POST['theme'], $choices[$_POST['theme']])) {
     }
     try {
         $db->beginTransaction();
+        if (! empty($choices[$chosen]['contentTypes'])) {
+            require_once __DIR__.'/content-types.php';
+            [$registered, $activated] = themeContentTypes($choices[$chosen], $catalog, $custom, $enabled);
+            saveOption($db, 'custom', json_encode($registered, JSON_THROW_ON_ERROR));
+            saveOption($db, 'enabled', json_encode($activated, JSON_THROW_ON_ERROR));
+        }
         saveOption($db, 'theme', (string) $chosen);
         $db->commit();
         redirectTo('page=themes&activated=1');

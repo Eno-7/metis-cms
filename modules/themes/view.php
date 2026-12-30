@@ -65,7 +65,7 @@ $uploadFailed = isset($_FILES['zip'], $error);
     require __DIR__.'/activate.php'; ?><?php } ?>
 <?php if (isset($files['parts/slider.tpl']) || isset($files['modules/slider.tpl'])) { ?><a href="?page=slider&design=<?= $chosen ?>">Slider yönetimi</a><?php } ?>
 <a target="_blank" href="?preview=1&design=<?= $chosen?>"><?= icon('external-link')?>Siteyi gör</a></section>
-<?php if (is_file($directory.'/content.json') && ! isset($options['imported.'.$chosen])) { ?>
+<?php if ((empty($choices[$chosen]['contentTypes']) || $chosen === $active) && is_file($directory.'/content.json') && ! isset($options['imported.'.$chosen])) { ?>
 <form method="post"><?= tokenField()?><button name="importContent" class="primary">Tema içeriklerini ve iletişim bilgilerini aktar</button></form>
 <?php } ?>
 <div class="themeWorkspace">

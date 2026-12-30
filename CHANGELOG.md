@@ -1,5 +1,12 @@
 # Metis CMS
 
+## 1.6.0
+
+- Temalar, theme.json içindeki contentTypes ile yerleşik ve özel içerik türlerini etkinleştirebilir.
+- TPL döngülerinde slug filtresi, item.index ve item.first kullanılabilir.
+- İsteğe bağlı örnek içerik aktarımı, yeni sayfaları pageTemplates ile eşleştirir ve mevcut kayıtları korur.
+- Eklentiler ortak ayar düzenini kullanır. SSS listesinde arama yapılabilir.
+
 ## 1.1.0
 
 - Sürüm numarası panelde, site sağlığında ve kurulum ekranında görünür.

@@ -6,7 +6,7 @@ function contentLoops(PDO $db, string $markup, array $types, int $designId, stri
 {
     $cache = [];
 
-    return preg_replace_callback('~{{#([a-z0-9_]+)(?: first)?}}(.*?){{/\1}}~s', static function (array $m) use ($db, $types, $designId, $lang, &$cache, $filter): string {
+    return preg_replace_callback('~{{#([a-z0-9_]+)(?: first| slug=[a-z0-9-]+)?}}(.*?){{/\1}}~s', static function (array $m) use ($db, $types, $designId, $lang, &$cache, $filter): string {
         $type = $m[1];
         if (! isset($types[$type])) {
             return '';
@@ -20,7 +20,13 @@ function contentLoops(PDO $db, string $markup, array $types, int $designId, stri
             }
         }
         $out = '';
-        foreach ((str_starts_with($m[0], '{{#'.$type.' first}}') ? array_slice($cache[$type], 0, 1) : $cache[$type]) as $row) {
+        $rows = $cache[$type];
+        if (str_starts_with($m[0], '{{#'.$type.' first}}')) {
+            $rows = array_slice($rows, 0, 1);
+        } elseif (preg_match('/^{{#[a-z0-9_]+ slug=([a-z0-9-]+)}}/', $m[0], $match)) {
+            $rows = array_values(array_filter($rows, static fn (array $row): bool => $row['slug'] === $match[1]));
+        }
+        foreach ($rows as $index => $row) {
             $name = e($row['name']);
             $image = $row['cover'] ? '<img loading="lazy" src="?media='.(int) $row['cover'].'" alt="'.$name.'">' : '';
             $piece = $m[2];
@@ -28,6 +34,8 @@ function contentLoops(PDO $db, string $markup, array $types, int $designId, stri
                 $piece = preg_replace('~{{#'.$key.'}}(.*?){{/'.$key.'}}~s', $present ? '$1' : '', $piece);
             }
             $out .= strtr($piece, [
+                '{{item.index}}' => (string) ($index + 1),
+                '{{item.first}}' => $index === 0 ? 'is-first' : '',
                 '{{item.id}}' => (string) $row['id'], '{{item.cover_url}}' => mediaPath($row['cover']), '{{item.logo_url}}' => mediaPath($row['brand_logo']),
                 '{{item.tags}}' => e($row['tags'] ?? ''), '{{item.date}}' => e($row['updated'] ?? ''), '{{item.description}}' => e($row['description'] ?? ''), '{{item.body}}' => $row['body'] ?? '',
                 '{{item.name}}' => $name, '{{item.slug}}' => e($row['slug']), '{{item.category}}' => e($row['category'] ?? ''),

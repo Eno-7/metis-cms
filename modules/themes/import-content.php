@@ -12,10 +12,12 @@ if ($mark->rowCount()) {
     $insert = $db->prepare("INSERT INTO posts(type,name,slug,body,title,description,category,tags,status,updated,cover) VALUES(?,?,?,?,?,?,?,'','publish',UTC_TIMESTAMP(),?)");
     $existing = $db->prepare('SELECT id FROM posts WHERE slug=?');
     foreach ($seed['posts'] as $record) {
-        if (! isset($catalog[$record['type']])) {
+        if (! isset($catalog[$record['type']]) && ! ($record['type'] === 'page' && isset($choices[$chosen]['pageTemplates'][$record['slug']]))) {
             continue;
         }
-        $enabled[] = $record['type'];
+        if ($record['type'] !== 'page') {
+            $enabled[] = $record['type'];
+        }
         $existing->execute([$record['slug']]);
         if ($existing->fetchColumn()) {
             continue;
@@ -32,6 +34,12 @@ if ($mark->rowCount()) {
         }
         $body = cleanHtml($record['body']);
         $insert->execute([$record['type'], $record['name'], $record['slug'], $body, $record['name'].' | '.$choices[$chosen]['name'], mb_substr(strip_tags($body), 0, 160), $record['category'], $cover]);
+        if ($record['type'] === 'page') {
+            $template = $choices[$chosen]['pageTemplates'][$record['slug']];
+            if (is_string($template) && preg_match('/^[a-z0-9_-]+\.tpl$/D', $template) && is_file($directory.'/templates/'.$template)) {
+                saveOption($db, 'template.'.$db->lastInsertId(), $template);
+            }
+        }
     }
     saveOption($db, 'enabled', json_encode(array_values(array_unique($enabled))));
     if (! $contacts && ! isset($site['contacts'])) {
