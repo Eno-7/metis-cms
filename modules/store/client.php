@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2).'/core/update.php';
+require_once dirname(__DIR__, 2).'/core/trust.php';
 
 final class MetisStore
 {
@@ -95,6 +96,9 @@ final class MetisStore
             } elseif (($item['distribution'] ?? null) !== 'bundled') {
                 throw $invalid;
             }
+            if (isset($item['signature']) && ! MetisTrust::valid($tab, $item)) {
+                throw $invalid;
+            }
             if ($tab === 'extensions') {
                 $item['distribution'] = 'signed';
             }
@@ -148,6 +152,10 @@ final class MetisStore
     {
         if (! class_exists(ZipArchive::class)) {
             throw new RuntimeException('PHP ZIP uzantısı gerekli.');
+        }
+        $legacy = ['kurumsal' => 'eae479eafc420a1e1d8541c733111d1bd74609d8a1f14393f8539bc8e30fe2e3', 'starter' => 'b0f8174268816221ca84f60d8a222f0ba62a0f7a664b976cb38c307c8a52c032'];
+        if (($legacy[$theme['id']] ?? null) !== $theme['sha256'] && ! MetisTrust::valid('themes', $theme)) {
+            throw new RuntimeException('Tema imzası doğrulanamadı.');
         }
         $tmp = tempnam(sys_get_temp_dir(), 'metis-');
         if (! $tmp) {

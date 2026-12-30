@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2).'/core/release.php';
+require_once dirname(__DIR__, 2).'/core/trust.php';
 
 final class PluginPackages
 {
@@ -42,7 +43,7 @@ final class PluginPackages
         }
         $json = $zip->getFromName('plugin.json', 65537);
         $signature = $zip->getFromName('plugin.sig', 65);
-        if (! $json || strlen($json) > 65536 || strlen((string) $signature) !== 64 || ! sodium_crypto_sign_verify_detached($signature, "MetisPlugin/v1\n".$json, hex2bin(MetisRelease::KEY))) {
+        if (! $json || strlen($json) > 65536 || strlen((string) $signature) !== 64 || (! sodium_crypto_sign_verify_detached($signature, "MetisPlugin/v1\n".$json, hex2bin(MetisRelease::KEY)) && ! sodium_crypto_sign_verify_detached($signature, "MetisPlugin/v1\n".$json, hex2bin(MetisTrust::KEYS['extensions'])))) {
             throw new RuntimeException('Metis paket imzası doğrulanamadı.');
         }
         $meta = json_decode($json, true, 10, JSON_THROW_ON_ERROR);
