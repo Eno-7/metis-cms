@@ -1,9 +1,45 @@
-<link rel="stylesheet" href="/assets/extensions.css?v=2">
+<link rel="stylesheet" href="/assets/extensions.css?v=3">
 <div class="extensions">
-<?php if (isset($managed)) { ?>
-<a href="?page=plugins">← Yüklü eklentiler</a>
-<h1><?= e($current['title']) ?></h1>
-<?= $pluginOutput ?>
+<?php if (isset($managed)) {
+$pluginMeta = $registry[$managed];
+$blockNames = $pluginMeta['blocks'] ?? [];
+$themeId = (int) ($options['theme'] ?? -2);
+$themeDir = $designs[$themeId]['directory'] ?? '';
+$footerFile = null;
+foreach (['home-footer.tpl', 'footer.tpl', 'parts/footer.tpl'] as $candidate) {
+    if ($themeDir && is_file($themeDir.'/'.$candidate)) {
+        $footerFile = $candidate;
+        break;
+    }
+}
+?>
+<div class="ext-settings" data-plugin="<?= e($managed) ?>">
+<a class="ext-back" href="?page=plugins">← Yüklü eklentiler</a>
+<div class="ext-title"><h1><?= e($current['title']) ?></h1><span class="ext-state enabled">Etkin</span></div>
+<p><?= e($pluginMeta['description'] ?? '') ?></p>
+<div class="ext-layout">
+<div class="ext-content"><?= $pluginOutput ?></div>
+<div class="ext-side" role="complementary" aria-label="Eklenti ayrıntıları">
+<?php if ($blockNames) { ?>
+<div class="ext-box">
+<h2>Tema bağlantısı</h2>
+<p>Etiketi, içeriğin görüneceği TPL dosyasına bir kez ekleyin.</p>
+<?php foreach ($blockNames as $blockName) { ?>
+<div class="ext-tag"><code><?= e('{{plugin:'.$managed.':'.$blockName.'}}') ?></code><button type="button" hidden>Kopyala</button></div>
+<?php } ?>
+<?php if ($footerFile) { ?>
+<p>Ortak alt bilgi</p>
+<a href="?page=themes&amp;design=<?= $themeId ?>&amp;file=<?= rawurlencode($footerFile) ?>"><?= e($footerFile) ?> ↗</a>
+<?php } ?>
+</div>
+<?php } ?>
+<div class="ext-box">
+<h2>Eklenti bilgileri</h2>
+<dl><dt>Sürüm</dt><dd><?= e($pluginMeta['version']) ?></dd>
+<dt>Geliştirici</dt><dd><?= e($pluginMeta['author'] ?? '—') ?></dd></dl>
+</div>
+</div></div></div>
+<script defer src="/assets/extension-settings.js?v=1"></script>
 <?php } else {
     $needle = trim(is_string($_GET['q'] ?? null) ? $_GET['q'] : '');
     $filter = $_GET['show'] ?? 'all';

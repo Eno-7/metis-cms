@@ -29,3 +29,38 @@
 .ext-calendar .confirmed{background:#122439;color:#fff}
 .ext-calendar .closed{background:#e1dedc;color:#555}
 .ext-calendar .free{background:#eaf4ee;color:#29513f}
+
+/* Plugin settings */
+.ext-settings{max-width:1280px;overflow-wrap:anywhere}
+.extensions .ext-back{display:inline-block;margin:6px 0 10px;color:var(--mute);text-decoration:none!important}
+.ext-title{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ext-settings .ext-title>*{margin:0}
+.ext-settings :is(p,dt){color:var(--mute)}
+.ext-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,32%);gap:22px;align-items:start;margin-top:24px}
+.ext-layout>*{min-width:0}
+.ext-settings .ext-box{margin:0 0 18px;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 12px #12243904;padding:clamp(16px,2vw,26px)}
+.ext-settings h2{margin:0 0 14px;font-size:17px}
+.ext-side dl{display:grid;grid-template-columns:auto 1fr;gap:12px;margin:0}
+.ext-side dd{margin:0;text-align:right;font-weight:600}
+.ext-tag{padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:9px;margin:10px 0}
+.ext-tag code{display:block;padding:0;background:none;color:var(--ink);white-space:normal;user-select:all}
+.ext-settings .ext-tag button{margin-top:8px;text-decoration:none;color:var(--mute);font-size:12px}
+.ext-settings button[hidden]{display:none}
+.ext-side .ext-box p:last-of-type{margin:14px 0 4px}
+.ext-settings form.ext-box{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:16px;max-width:none!important}
+.ext-settings form.ext-box label:not(:has(input:is([type=checkbox],[type=radio]))){display:grid;gap:7px;font-weight:600;min-width:0}
+.ext-settings form.ext-box :is(input:not([type=checkbox],[type=radio],[type=hidden]),textarea,select),.ext-settings .ext-find{width:100%;font:inherit;font-weight:400;box-sizing:border-box;background:var(--card);color:var(--ink);border-color:var(--line);padding:11px 13px}
+.ext-settings form.ext-box textarea{min-height:112px;resize:vertical}
+.ext-settings form.ext-box button.primary{justify-self:end;padding:11px 20px;text-align:center;cursor:pointer}
+.ext-settings form.ext-box button[name=delete]{color:#aa3434;justify-self:start}
+.ext-settings .ext-actions,.ext-settings .ext-list-title{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--line)}
+.ext-settings .ext-actions .primary{margin-left:auto;order:2}
+.ext-settings .ext-list-title{margin:24px 0 16px}
+.ext-settings .ext-list-title h2{margin:0}
+.ext-settings .ext-find{max-width:230px}
+.ext-settings .ext-record{padding:0}
+.ext-settings .ext-record summary{padding:18px 22px;text-decoration:none;margin:0}
+.ext-settings .ext-record form.ext-box{border:none;box-shadow:none;margin:0;padding-top:4px}
+.ext-settings .ext-record[hidden]{display:none}
+@media(max-width:900px){.ext-layout{grid-template-columns:minmax(0,1fr);gap:0}.ext-settings .ext-find{max-width:none}}
+.ext-preview-wrapper{margin-bottom:18px}
