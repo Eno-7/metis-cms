@@ -1,5 +1,10 @@
 # Metis CMS
 
+## 1.6.3
+
+- Temalar ve Yüklü Eklentiler ekranlarında 15 dakikalık önbellek süresini beklemeden güncellemeler kontrol edilebilir.
+- Panel, bulunan güncelleme sayısını ve son başarılı kontrol zamanını gösterir. Mağazaya ulaşılamadığında uyarı verir.
+
 ## 1.6.2
 
 - Tema kartından ve dosya editöründen ayrı demo aktarım ekranına ulaşılabilir.

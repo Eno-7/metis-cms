@@ -28,6 +28,9 @@ if (is_string($_GET['manage'] ?? null) && $extensions->hasAdmin($_GET['manage'])
 
     return;
 }
+if (isset($_POST['checkUpdates'])) {
+    return;
+}
 if ($_POST) {
     if (isset($_POST['toggle']) && isset($catalog[$_POST['toggle']])) {
         $key = $_POST['toggle'];

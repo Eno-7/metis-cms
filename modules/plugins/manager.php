@@ -1,18 +1,18 @@
 <link rel="stylesheet" href="/assets/extensions.css?v=3">
 <div class="extensions">
 <?php if (isset($managed)) {
-$pluginMeta = $registry[$managed];
-$blockNames = $pluginMeta['blocks'] ?? [];
-$themeId = (int) ($options['theme'] ?? -2);
-$themeDir = $designs[$themeId]['directory'] ?? '';
-$footerFile = null;
-foreach (['home-footer.tpl', 'footer.tpl', 'parts/footer.tpl'] as $candidate) {
-    if ($themeDir && is_file($themeDir.'/'.$candidate)) {
-        $footerFile = $candidate;
-        break;
+    $pluginMeta = $registry[$managed];
+    $blockNames = $pluginMeta['blocks'] ?? [];
+    $themeId = (int) ($options['theme'] ?? -2);
+    $themeDir = $designs[$themeId]['directory'] ?? '';
+    $footerFile = null;
+    foreach (['home-footer.tpl', 'footer.tpl', 'parts/footer.tpl'] as $candidate) {
+        if ($themeDir && is_file($themeDir.'/'.$candidate)) {
+            $footerFile = $candidate;
+            break;
+        }
     }
-}
-?>
+    ?>
 <div class="ext-settings" data-plugin="<?= e($managed) ?>">
 <a class="ext-back" href="?page=plugins">← Yüklü eklentiler</a>
 <div class="ext-title"><h1><?= e($current['title']) ?></h1><span class="ext-state enabled">Etkin</span></div>
@@ -43,11 +43,11 @@ foreach (['home-footer.tpl', 'footer.tpl', 'parts/footer.tpl'] as $candidate) {
 <?php } else {
     $needle = trim(is_string($_GET['q'] ?? null) ? $_GET['q'] : '');
     $filter = $_GET['show'] ?? 'all';
-    $available = json_decode($options['store.'.METIS_VERSION.'.plugins'] ?? '{}', true)['items'] ?? [];
     $count = count(array_filter($registry, static fn (array $p): bool => $p['active']));
     ?>
 <div class="ext-head"><div><h1>Yüklü eklentiler</h1><p>Eklentilerinizi yönetin veya <a href="?page=plugins&tab=content">içerik modüllerine geçin ↗</a></p></div>
 <a class="primary" href="?page=store&tab=plugins">＋ Yeni eklenti ekle</a></div>
+<?php require dirname(__DIR__).'/store/check.php'; ?>
 <?php if ($pluginError) { ?><p role="alert"><?= e($pluginError) ?></p><?php } elseif (isset($_GET['done'])) { ?><p role="status">İşlem tamamlandı.</p><?php } ?>
 <details class="ext-box" <?= ! $registry || $pluginError ? 'open' : '' ?>><summary>İmzalı ZIP yükle veya güncelle</summary>
 <p>Metis imzalı paketler · En fazla 16 MB · Sunucu sınırı <?= e(ini_get('upload_max_filesize')) ?>. Güncellemeden önce veritabanını yedekleyin.</p>

@@ -48,7 +48,7 @@ final class MetisStore
         }
     }
 
-    public static function load(string $tab): array
+    public static function load(string $tab, bool $includeExtensions = true): array
     {
         $endpoint = match ($tab) {
             'updates' => 'core/updates?version='.rawurlencode(METIS_VERSION),
@@ -105,7 +105,7 @@ final class MetisStore
             $items[$id] = $item;
         }
 
-        if ($tab === 'plugins') {
+        if ($tab === 'plugins' && $includeExtensions) {
             try {
                 return self::load('extensions') + $items;
             } catch (RuntimeException) {

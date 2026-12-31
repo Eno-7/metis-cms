@@ -149,24 +149,6 @@ function updateInstalledTheme(PDO $db, string $base, int $id, array $designs, in
     }
 }
 
-function themeCatalog(PDO $db, array $options): array
-{
-    $key = 'store.'.METIS_VERSION.'.themes';
-    $cache = json_decode($options[$key] ?? '[]', true);
-    if (time() - ($cache['attempt'] ?? $cache['time'] ?? 0) > (empty($cache['offline']) ? 900 : 60)) {
-        require_once dirname(__DIR__).'/store/client.php';
-        try {
-            $cache = ['items' => MetisStore::load('themes'), 'time' => time()];
-        } catch (RuntimeException $error) {
-            $cache['offline'] = true;
-            $cache['attempt'] = time();
-        }
-        saveOption($db, $key, json_encode($cache, JSON_THROW_ON_ERROR));
-    }
-
-    return $cache;
-}
-
 function themeWriteLock(string $base): mixed
 {
     $lock = fopen($base.'/.theme.lock', 'c');

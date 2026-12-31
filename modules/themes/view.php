@@ -64,12 +64,8 @@ $uploadFailed = isset($_FILES['zip'], $error);
 <?php if (isset($_GET['activated'])) { ?><p role="status">Tema etkinleştirildi. <a href="/" target="_blank">Siteyi aç ↗</a></p><?php } ?>
 <?php
     $groups = themeGroups($choices, $active);
-    $available = [];
-    $themeCache = themeCatalog($db, $options);
-    foreach ($themeCache['items'] ?? [] as $item) {
-        $available[themeKey($item)] = $item;
-    }
-    if (! empty($themeCache['offline'])) { ?><p role="status">Mağazaya ulaşılamadı. Güncellemeler için <a href="?page=store&amp;tab=themes">kataloğu yenileyin</a>.</p><?php } ?>
+    require dirname(__DIR__).'/store/check.php';
+    ?>
 <?php if (isset($_GET['removed'])) { ?><p role="status">Tema kaldırıldı. Site içerikleri korundu.</p><?php } ?>
 <?php if (isset($_GET['themeUpdated'], $choices[(int) $_GET['themeUpdated']])) { ?><p role="status">Tema güncellendi. Önceki dosyalar content/themes/.backups altında saklandı. <a href="?page=themes&amp;design=<?= (int) $_GET['themeUpdated'] ?>">Tema dosyaları ve içerik aktarımı →</a></p><?php } ?>
 <div class="themeTools"><strong>Yüklü temalar (<?= count($groups) ?>)</strong><input hidden type="search" id="themeSearch" placeholder="Tema ara…" aria-label="Tema ara"></div>
@@ -101,7 +97,7 @@ $uploadFailed = isset($_FILES['zip'], $error);
 <button name="removeTheme" value="<?= $copyId ?>">Silmeyi onayla</button></form></details>
 <?php } ?></div>
 <?php } ?>
-<?php if (empty($themeCache['offline']) && isset($available[$key])) {
+<?php if (empty($checkCache['offline']) && isset($available[$key])) {
     $entry = $available[$key];
     require __DIR__.'/update-form.php';
 } ?>

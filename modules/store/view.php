@@ -1,7 +1,7 @@
 <link rel="stylesheet" href="/assets/plugins.css?v=1">
 <div class="intro plugin-heading">
 <div><h1><?= e($storeTabs[$tab]) ?></h1><p>Metis CMS <?= e(METIS_VERSION) ?> · <?= $checked ? 'Son kontrol '.gmdate('d.m.Y H:i', $checked).' UTC' : 'Bağlantı bekleniyor' ?></p></div>
-<form method="post"><?= tokenField() ?><button class="primary" name="refresh" value="1"><?= $tab === 'updates' ? 'Güncellemeleri kontrol et' : 'Kataloğu yenile' ?></button></form>
+<form method="post"><?= tokenField() ?><button class="primary" name="refresh" value="1">Güncellemeleri kontrol et</button></form>
 </div>
 <div class="plugin-tools"><div class="plugin-tabs" style="flex-wrap:wrap">
 <?php foreach ($storeTabs as $key => $caption) { ?>
