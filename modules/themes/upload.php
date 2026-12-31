@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/lifecycle.php';
+
 function installTheme(ZipArchive $zip, string $base, array $designs): int
 {
     $prefix = null;
@@ -89,8 +91,8 @@ function installTheme(ZipArchive $zip, string $base, array $designs): int
             throw new InvalidArgumentException('theme.json içinde name ve slug gerekli.');
         }
         foreach ($designs as $installed) {
-            if (($installed['slug'] ?? '') === $meta['slug']) {
-                throw new InvalidArgumentException('Bu tema kısa adı zaten kullanılıyor. theme.json içindeki slug değerini değiştirin.');
+            if (themeKey($installed) === themeKey($meta) || mb_strtolower(trim($installed['name'] ?? '')) === mb_strtolower(trim($meta['name']))) {
+                throw new InvalidArgumentException('Bu tema zaten kurulu. Yeni sürüm için tema mağazasındaki Güncelle seçeneğini kullanın.');
             }
         }
         do {

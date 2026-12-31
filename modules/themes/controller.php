@@ -1,5 +1,24 @@
 <?php
 
+require_once __DIR__.'/lifecycle.php';
+if (isset($_POST['removeTheme']) || isset($_FILES['zip']) || isset($_POST['theme']) || isset($_POST['source']) || isset($_POST['importContent'])) {
+    try {
+        $themeLock = themeWriteLock($root.'/content/themes');
+        $designs = array_filter($designs, static fn ($id) => $id > 0, ARRAY_FILTER_USE_KEY) + directoryThemes($root);
+        $active = (int) ($db->query("SELECT value FROM options WHERE `key`='theme'")->fetchColumn() ?: $active);
+        if (isset($_POST['removeTheme'])) {
+            $removeId = filter_var($_POST['removeTheme'], FILTER_VALIDATE_INT);
+            if (! $removeId || ($_POST['confirmRemoval'] ?? '') !== 'yes') {
+                throw new RuntimeException('Tema silme işlemini doğrulayın.');
+            }
+            removeInstalledTheme($db, $root.'/content/themes', $removeId, $designs, $active);
+            redirectTo('page=themes&removed=1');
+        }
+    } catch (RuntimeException $exception) {
+        $error = $exception->getMessage();
+        unset($_POST['source'], $_POST['theme'], $_POST['importContent'], $_FILES['zip']);
+    }
+}
 $choices = $designs + ($active === 0 ? [0 => ['name' => 'Klasik']] : []);
 $chosen = (int) ($_GET['design'] ?? $active);
 if (! isset($choices[$chosen])) {
@@ -91,6 +110,11 @@ if (isset($_FILES['zip'])) {
         $css = $package['style.css'];
         if (! is_string($name) || ! trim($name) || mb_strlen($name) > 80 || ! str_contains($html, '{{content}}') || preg_match('/[<>@]|url\s*\(/i', $css)) {
             throw new RuntimeException;
+        }
+        foreach ($designs as $known) {
+            if (mb_strtolower(trim($known['name'])) === mb_strtolower(trim($name))) {
+                throw new InvalidArgumentException('Bu isimde bir tema zaten kurulu.');
+            }
         }
         $db->prepare('INSERT INTO designs(name,html,css) VALUES (?,?,?)')->execute([$name, $html, $css]);
         redirectTo('page=themes&uploaded='.$db->lastInsertId());

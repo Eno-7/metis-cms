@@ -31,3 +31,14 @@
 #themeUpload button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:480px){#themeUpload{padding:16px}.tu-actions button,.themeTools #themeSearch{width:100%}}
 #themeUpload .tu-actions button{justify-content:center}
+
+.themeMeta{padding:0 13px 12px;font-size:12px;color:var(--mute)}
+.themeRow{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:6px}
+.themeRow summary,.themeUpdate summary{cursor:pointer;font-weight:650;list-style:none}
+.themeRow summary{color:#a33c35}
+.themeRow details[open]{width:100%;padding:10px;background:#fff5f2;color:#752b25;border-radius:8px}
+.themeRow form,.themeUpdate form{display:grid;gap:10px;margin-top:8px}
+.themeRow input[type=checkbox]{width:auto}
+.themeUpdate{padding:10px 12px;margin-top:8px;background:#eaf4ee;color:#19563e;border-radius:8px;font-size:13px}
+.themeUpdate p{margin:10px 0;line-height:1.5}
+.themeUpdate input{width:100%;min-width:0}

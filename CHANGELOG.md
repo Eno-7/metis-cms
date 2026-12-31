@@ -1,5 +1,11 @@
 # Metis CMS
 
+## 1.6.1
+
+- Tema kartlarında kurulu sürüm, yerleşik tema bilgisi ve mağazadaki yeni sürüm gösterilir.
+- Mağazadan tema güncellemelerinde önceki dosyalar yedeklenir. Demo içerik aktarımı isteğe bağlıdır.
+- Metis Kurumsal kopyaları tek kartta toplanır. Etkin ve yerleşik temalar kaldırmaya karşı korunur.
+
 ## 1.6.0
 
 - Temalar, theme.json içindeki contentTypes ile yerleşik ve özel içerik türlerini etkinleştirebilir.

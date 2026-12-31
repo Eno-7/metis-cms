@@ -1,5 +1,5 @@
 <link rel="stylesheet" href="assets/themes.css?v=tabs2">
-<link rel="stylesheet" href="assets/theme-gallery.css?v=1">
+<link rel="stylesheet" href="assets/theme-gallery.css?v=161">
 <script defer src="assets/theme-gallery.js?v=1"></script>
 <?php
 $themeLimit = 16777216;
@@ -38,18 +38,49 @@ $uploadFailed = isset($_FILES['zip'], $error);
 <?php if ($gallery) { ?>
 <?php if (isset($_GET['uploaded'])) { ?><p role="status">Tema yüklendi. Yayına almak için Etkinleştir düğmesine basın.</p><?php } ?>
 <?php if (isset($_GET['activated'])) { ?><p role="status">Tema etkinleştirildi. <a href="/" target="_blank">Siteyi aç ↗</a></p><?php } ?>
-<div class="themeTools"><strong>Yüklü temalar (<?= count($choices) ?>)</strong><input hidden type="search" id="themeSearch" placeholder="Tema ara…" aria-label="Tema ara"></div>
+<?php
+    $groups = themeGroups($choices, $active);
+    $available = [];
+    $themeCache = themeCatalog($db, $options);
+    foreach ($themeCache['items'] ?? [] as $item) {
+        $available[themeKey($item)] = $item;
+    }
+    if (! empty($themeCache['offline'])) { ?><p role="status">Mağazaya ulaşılamadı. Güncellemeler için <a href="?page=store&amp;tab=themes">kataloğu yenileyin</a>.</p><?php } ?>
+<?php if (isset($_GET['removed'])) { ?><p role="status">Tema kaldırıldı. Site içerikleri korundu.</p><?php } ?>
+<?php if (isset($_GET['themeUpdated'], $choices[(int) $_GET['themeUpdated']])) { ?><p role="status">Tema güncellendi. Önceki dosyalar content/themes/.backups altında saklandı. <a href="?page=themes&amp;design=<?= (int) $_GET['themeUpdated'] ?>">Tema dosyaları ve içerik aktarımı →</a></p><?php } ?>
+<div class="themeTools"><strong>Yüklü temalar (<?= count($groups) ?>)</strong><input hidden type="search" id="themeSearch" placeholder="Tema ara…" aria-label="Tema ara"></div>
 <p hidden id="themeEmpty" role="status">Eşleşen tema bulunamadı.</p>
 <div class="themeGallery">
-<?php foreach ($choices as $id => $choice) {
+<?php foreach ($groups as $key => $group) {
+    $id = array_key_first($group);
+    $choice = $group[$id];
     $preview = $id < 0 ? publicPath('anasayfa', $lang, $id) : '/?preview=1&design='.$id;
     ?>
 <section class="themeCard <?= $id === $active ? 'liveTheme' : '' ?>">
-<div class="themeShot"><iframe title="<?= e($choice['name']) ?>" loading="lazy" sandbox tabindex="-1" src="<?= e($preview) ?>"></iframe></div>
+<div class="themeShot"><iframe title="<?= e($choice['name']) ?>" loading="lazy" sandbox="allow-scripts" tabindex="-1" src="<?= e($preview).(str_contains($preview, '?') ? '&amp;' : '?').'themeVersion='.themeVersion($choice) ?>"></iframe></div>
 <div class="themeControls"><strong><?= e($choice['name']) ?></strong>
 <?php if ($id === $active) { ?><span class="pill publish">● Etkin</span><?php } else { ?>
 <?php $activationId = $id;
     require __DIR__.'/activate.php'; ?><?php } ?>
+</div>
+<div class="themeMeta">
+<?php foreach ($group as $copyId => $copy) {
+    $managed = uploadedTheme($copy, $copyId, $root.'/content/themes');
+    $builtin = ! $managed && $copyId <= 0; ?>
+<div class="themeRow">
+<span><?= $builtin ? 'Yerleşik' : 'Yüklendi' ?> · <?= themeVersion($copy) === '0.0.0' ? 'Sürüm belirtilmemiş' : 'v'.e(themeVersion($copy)) ?></span>
+<?php if ($copyId !== $id) { ?><a href="?page=themes&amp;design=<?= $copyId ?>">Diğer kopya ↗</a><?php } ?>
+<?php if (! $builtin && $copyId !== $active) { ?>
+<details><summary>Sil</summary><form method="post">
+<?= tokenField() ?>
+<label><input type="checkbox" name="confirmRemoval" value="yes" required> <?= e($copy['name']) ?> temasını kaldır. Site içerikleri korunur.</label>
+<button name="removeTheme" value="<?= $copyId ?>">Silmeyi onayla</button></form></details>
+<?php } ?></div>
+<?php } ?>
+<?php if (empty($themeCache['offline']) && isset($available[$key])) {
+    $entry = $available[$key];
+    require __DIR__.'/update-form.php';
+} ?>
 </div><div class="themeControls"><a href="?page=themes&design=<?= $id ?>">Dosyaları düzenle</a><a target="_blank" href="<?= e($preview) ?>">Önizle ↗</a></div>
 </section>
 <?php } ?>
@@ -66,7 +97,7 @@ $uploadFailed = isset($_FILES['zip'], $error);
 <?php if (isset($files['parts/slider.tpl']) || isset($files['modules/slider.tpl'])) { ?><a href="?page=slider&design=<?= $chosen ?>">Slider yönetimi</a><?php } ?>
 <a target="_blank" href="?preview=1&design=<?= $chosen?>"><?= icon('external-link')?>Siteyi gör</a></section>
 <?php if ((empty($choices[$chosen]['contentTypes']) || $chosen === $active) && is_file($directory.'/content.json') && ! isset($options['imported.'.$chosen])) { ?>
-<form method="post"><?= tokenField()?><button name="importContent" class="primary">Tema içeriklerini ve iletişim bilgilerini aktar</button></form>
+<form method="post"><?= tokenField()?><button name="importContent" class="primary">Eksik demo içeriklerini aktar (mevcut kayıtlar korunur)</button></form>
 <?php } ?>
 <div class="themeWorkspace">
 <section class="tree" data-design="<?= $chosen?>">

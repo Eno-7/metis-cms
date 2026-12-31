@@ -35,20 +35,26 @@
 <div class="plugin-grid">
 <?php foreach ($storeItems as $code => $entry) { ?>
 <section class="plugin-card">
-<div class="plugin-top"><span class="plugin-icon"><?= icon($tab === 'themes' ? 'layers' : 'package') ?></span><div><h2><?= e($entry['name']) ?></h2><small><?= ($tab === 'themes' || ($entry['distribution'] ?? '')==='signed') ? 'v'.e($entry['version']) : 'CMS’e dahil' ?></small></div></div>
+<div class="plugin-top"><span class="plugin-icon"><?= icon($tab === 'themes' ? 'layers' : 'package') ?></span><div><h2><?= e($entry['name']) ?></h2><small><?= ($tab === 'themes' || ($entry['distribution'] ?? '') === 'signed') ? 'v'.e($entry['version']) : 'CMS’e dahil' ?></small></div></div>
 <p><?= e($entry['summary']) ?></p>
 <?php if ($tab === 'themes') { ?>
-<?php $installed = array_search($entry['slug'], array_map(static fn (array $design): string => $design['slug'] ?? '', $designs), true); ?>
-<?php if ($installed !== false) { ?><a href="?page=themes&amp;design=<?= (int) $installed ?>"><?= $active === $installed ? 'Etkin' : 'Kurulu' ?> · Dosyaları düzenle →</a>
+<?php $group = themeGroups($designs, $active)[themeKey($entry)] ?? [];
+    if ($group) {
+        $installed = $id = array_key_first($group);
+        $choice = $group[$id]; ?>
+<small>Kurulu sürüm · <?= e(themeVersion($choice) === '0.0.0' ? 'Belirtilmemiş' : themeVersion($choice)) ?></small>
+<?php if (! $storeStale) {
+    require dirname(__DIR__).'/themes/update-form.php';
+} ?><a href="?page=themes&amp;design=<?= (int) $installed ?>"><?= $active === $installed ? 'Etkin' : 'Kurulu' ?> · Dosyaları düzenle →</a>
 <?php } elseif (! $storeStale) { ?>
 <form method="post"><?= tokenField() ?><input type="hidden" name="digest" value="<?= e($entry['sha256']) ?>"><small><?= ceil($entry['size'] / 1024) ?> KB</small><button class="primary" name="install" value="<?= e($code) ?>">Temayı kur</button></form>
 <?php } ?>
-<?php } elseif (($entry['distribution'] ?? '')==='signed') {
-    $installedVersion=$registry[$code]['version'] ?? null;
-    if ($installedVersion && version_compare($installedVersion,$entry['version'],'>=')) { ?>
+<?php } elseif (($entry['distribution'] ?? '') === 'signed') {
+    $installedVersion = $registry[$code]['version'] ?? null;
+    if ($installedVersion && version_compare($installedVersion, $entry['version'], '>=')) { ?>
 <a href="?page=plugins">Kurulu · Yönet →</a>
-<?php } elseif (!$storeStale) { ?>
-<form method="post"><?= tokenField() ?><input type="hidden" name="digest" value="<?= e($entry['sha256']) ?>"><button class="primary" name="install" value="<?= e($code) ?>"><?= $installedVersion?'Güncelle':'Şimdi kur' ?></button></form>
+<?php } elseif (! $storeStale) { ?>
+<form method="post"><?= tokenField() ?><input type="hidden" name="digest" value="<?= e($entry['sha256']) ?>"><button class="primary" name="install" value="<?= e($code) ?>"><?= $installedVersion ? 'Güncelle' : 'Şimdi kur' ?></button></form>
 <?php } ?>
 <?php } elseif (isset($catalog[$code])) { ?>
 <form action="?page=plugins" method="post"><?= tokenField() ?><span><?= isset($types[$code]) ? 'Etkin' : 'Etkin değil' ?></span><button name="toggle" value="<?= e($code) ?>"><?= isset($types[$code]) ? 'Devre dışı bırak' : 'Etkinleştir' ?></button></form>

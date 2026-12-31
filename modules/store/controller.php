@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__.'/client.php';
+require_once dirname(__DIR__).'/themes/lifecycle.php';
 
 $storeTabs = ['themes' => 'Tema mağazası', 'plugins' => 'Eklenti mağazası', 'updates' => 'Güncellemeler'];
 $tab = is_string($_GET['tab'] ?? null) && isset($storeTabs[$_GET['tab']]) ? $_GET['tab'] : 'themes';
@@ -39,6 +40,15 @@ if ($tab === 'themes' && ! $storeStale && isset($_POST['install'])) {
         if (! $entry || $entry['sha256'] !== ($_POST['digest'] ?? null)) {
             throw new RuntimeException('Katalog değişti. Temayı kontrol edip tekrar deneyin.');
         }
+        $themeLock = themeWriteLock($root.'/content/themes');
+        $designs = array_filter($designs, static fn ($id) => $id > 0, ARRAY_FILTER_USE_KEY) + directoryThemes($root);
+        if (isset($_POST['updateTheme'])) {
+            $id = filter_var($_POST['updateTheme'], FILTER_VALIDATE_INT);
+            $confirmed = is_string($_POST['themePassword'] ?? null) && $_POST['themePassword'] !== '' && password_verify($_POST['themePassword'], $identity['password_hash']);
+            $fresh = $db->query('SELECT `key`,value FROM options')->fetchAll(PDO::FETCH_KEY_PAIR);
+            updateInstalledTheme($db, $root.'/content/themes', $id ?: 0, $designs, (int) ($fresh['theme'] ?? $active), $entry, $fresh, $catalog, $custom, $enabled, $confirmed);
+            redirectTo('page=themes&themeUpdated='.$id);
+        }
         $uploaded = MetisStore::install($entry, $root.'/content/themes', $designs);
         redirectTo('page=themes&uploaded='.$uploaded);
     } catch (InvalidArgumentException|RuntimeException $exception) {
@@ -61,15 +71,15 @@ if ($tab === 'updates' && ! $storeStale && isset($_POST['upgrade'])) {
     }
 }
 
-if ($tab==='plugins' && !$storeStale && isset($_POST['install'])) {
+if ($tab === 'plugins' && ! $storeStale && isset($_POST['install'])) {
     try {
-        $entry=$storeItems[$_POST['install']] ?? null;
-        if (($entry['distribution'] ?? '')!=='signed' || $entry['sha256']!==($_POST['digest'] ?? '')) {
+        $entry = $storeItems[$_POST['install']] ?? null;
+        if (($entry['distribution'] ?? '') !== 'signed' || $entry['sha256'] !== ($_POST['digest'] ?? '')) {
             throw new RuntimeException('Paket değişti. Kataloğu yenileyin.');
         }
-        MetisStore::plugin($entry,$packages);
+        MetisStore::plugin($entry, $packages);
         redirectTo('page=plugins&done=1');
     } catch (Throwable $error) {
-        $storeError=get_class($error)===RuntimeException::class?$error->getMessage():'Kurulum tamamlanamadı.';
+        $storeError = get_class($error) === RuntimeException::class ? $error->getMessage() : 'Kurulum tamamlanamadı.';
     }
 }
