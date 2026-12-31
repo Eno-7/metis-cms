@@ -1,5 +1,5 @@
 <link rel="stylesheet" href="assets/themes.css?v=tabs2">
-<link rel="stylesheet" href="assets/theme-gallery.css?v=161">
+<link rel="stylesheet" href="assets/theme-gallery.css?v=demo2">
 <script defer src="assets/theme-gallery.js?v=1"></script>
 <?php
 $themeLimit = 16777216;
@@ -32,6 +32,30 @@ $uploadFailed = isset($_FILES['zip'], $error);
 <div class="tu-actions"><a href="assets/metis-default.zip" download>↓ Örnek temayı indir</a><button class="primary">Temayı yükle</button></div>
 </form></dialog>
 <?php $gallery = ! isset($_GET['design']) && ! isset($_GET['file']); ?>
+<?php if (! empty($demo)) { ?>
+<a href="?page=themes">← Site temaları</a>
+<section class="demoPanel">
+<div class="demoHead"><?= icon('layers') ?><div><small><?= e($choices[$chosen]['name']) ?> · <?= e(themeVersion($choices[$chosen])) ?></small>
+<h1>Demo içeriklerini aktar</h1></div></div>
+<?php if (isset($error)) { ?><p role="alert"><?= e($error) ?></p>
+<?php } else { ?>
+<?php if (isset($_GET['added'])) { ?><p class="demoDone" role="status"><?= (int) $_GET['added'] ?> yeni kayıt eklendi.</p><?php } ?>
+<div class="demoStats"><span><b><?= count($missing) ?></b>Yeni kayıt</span><span><b><?= $kept ?></b>Korunan kayıt</span><span><b><?= $skipped ?></b>Desteklenmeyen</span></div>
+<p>Aynı kısa ada sahip içerikler, taslaklar ve çöp kutusundaki kayıtlar korunur. Site ayarları ve etkin tema değişmez.</p>
+<?php foreach ($counts as $kind => $amount) { ?>
+<details><summary><?= e($labels[$kind]) ?> · <?= $amount ?></summary><ul>
+<?php foreach ($missing as $row) {
+    if ($row['type'] === $kind) { ?><li><?= e($row['name']) ?></li><?php }
+    } ?>
+</ul></details><?php } ?>
+<?php if ($missing) { ?>
+<p>Yeni kayıtlar yayımlanır ve temanın içerik türleri etkinleşir. Bu içerikler mevcut sitede de görünebilir.</p>
+<form method="post" action="?page=themes&amp;design=<?= $chosen ?>&amp;demo=1"><?= tokenField() ?>
+<input type="hidden" name="demoRevision" value="<?= e($revision) ?>">
+<button class="primary" name="importContent" value="1"><?= count($missing) ?> eksik kaydı aktar</button></form>
+<?php } else { ?><p class="demoDone">Aktarılabilecek eksik kayıt yok.</p><?php } ?>
+<?php } ?></section><?php return;
+} ?>
 <div class="intro"><div><h1><?= $gallery ? 'Site temaları' : 'Tema dosya editörü' ?></h1><p>Sitenin şablonlarını ve görünümünü düzenleyin.</p></div>
 <a href="?page=store&amp;tab=themes">Tema mağazası →</a><button class="primary" onclick="document.querySelector('#themeUpload').showModal()"><?= icon('plus')?>Tema yükle</button></div>
 <?php if (isset($error)) { ?><p role="alert"><?= e($error)?></p><?php } elseif (isset($_GET['saved'])) { ?><div id="toast">Dosya kaydedildi.</div><script>setTimeout(()=>document.querySelector('#toast')?.remove(),2200)</script><?php } ?>
@@ -81,7 +105,11 @@ $uploadFailed = isset($_FILES['zip'], $error);
     $entry = $available[$key];
     require __DIR__.'/update-form.php';
 } ?>
-</div><div class="themeControls"><a href="?page=themes&design=<?= $id ?>">Dosyaları düzenle</a><a target="_blank" href="<?= e($preview) ?>">Önizle ↗</a></div>
+</div>
+<?php if (isset($choice['directory']) && is_file($choice['directory'].'/content.json')) { ?>
+<a class="demoAction" href="?page=themes&amp;design=<?= $id ?>&amp;demo=1"><?= icon('layers') ?> Demo içeriklerini aktar <span>→</span></a>
+<?php } ?>
+<div class="themeControls"><a href="?page=themes&design=<?= $id ?>">Dosyaları düzenle</a><a target="_blank" href="<?= e($preview) ?>">Önizle ↗</a></div>
 </section>
 <?php } ?>
 </div>
@@ -96,8 +124,8 @@ $uploadFailed = isset($_FILES['zip'], $error);
     require __DIR__.'/activate.php'; ?><?php } ?>
 <?php if (isset($files['parts/slider.tpl']) || isset($files['modules/slider.tpl'])) { ?><a href="?page=slider&design=<?= $chosen ?>">Slider yönetimi</a><?php } ?>
 <a target="_blank" href="?preview=1&design=<?= $chosen?>"><?= icon('external-link')?>Siteyi gör</a></section>
-<?php if ((empty($choices[$chosen]['contentTypes']) || $chosen === $active) && is_file($directory.'/content.json') && ! isset($options['imported.'.$chosen])) { ?>
-<form method="post"><?= tokenField()?><button name="importContent" class="primary">Eksik demo içeriklerini aktar (mevcut kayıtlar korunur)</button></form>
+<?php if (is_file($directory.'/content.json')) { ?>
+<a class="demoAction" href="?page=themes&amp;design=<?= $chosen ?>&amp;demo=1"><?= icon('layers') ?> Demo içeriklerini aktar <span>→</span></a>
 <?php } ?>
 <div class="themeWorkspace">
 <section class="tree" data-design="<?= $chosen?>">

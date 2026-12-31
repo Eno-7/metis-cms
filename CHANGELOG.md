@@ -1,5 +1,12 @@
 # Metis CMS
 
+## 1.6.2
+
+- Tema kartından ve dosya editöründen ayrı demo aktarım ekranına ulaşılabilir.
+- Aktarım öncesinde yeni, korunan ve desteklenmeyen kayıt sayıları ile eklenecek içeriklerin başlıkları gösterilir.
+- Etkin olmayan temaların eksik içerikleri de aktarılabilir. Yeni kayıtlar yayımlanır ve ilgili içerik türleri etkinleşir.
+- Tekrar aktarımda aynı kısa ada sahip kayıtlar, taslaklar, çöp kutusu, mevcut iletişim bilgileri ve etkin tema korunur.
+
 ## 1.6.1
 
 - Tema kartlarında kurulu sürüm, yerleşik tema bilgisi ve mağazadaki yeni sürüm gösterilir.

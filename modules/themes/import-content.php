@@ -1,31 +1,63 @@
 <?php
 
-$flag = 'imported.'.$chosen;
-$seed = json_decode(file_get_contents($directory.'/content.json'), true, 512, JSON_THROW_ON_ERROR);
-$standalone = ! $db->inTransaction();
-if ($standalone) {
-    $db->beginTransaction();
-}
-$mark = $db->prepare('INSERT IGNORE INTO options VALUES (?,?)');
-$mark->execute([$flag, '1']);
-if ($mark->rowCount()) {
-    $insert = $db->prepare("INSERT INTO posts(type,name,slug,body,title,description,category,tags,status,updated,cover) VALUES(?,?,?,?,?,?,?,'','publish',UTC_TIMESTAMP(),?)");
+require_once __DIR__.'/content-types.php';
+
+$demo = true;
+$missing = [];
+$kept = $skipped = 0;
+$apply = isset($_POST['importContent']);
+try {
+    $raw = file_get_contents($directory.'/content.json');
+    $seed = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+    if (! is_array($seed['posts'] ?? null)) {
+        throw new RuntimeException;
+    }
+    $revision = hash('sha256', $chosen.'|'.$raw);
+    if ($apply) {
+        if (($_POST['demoRevision'] ?? '') !== $revision) {
+            throw new RuntimeException;
+        }
+        $db->beginTransaction();
+        $fresh = $db->query("SELECT `key`,value FROM options WHERE `key` IN ('custom','enabled') FOR UPDATE")->fetchAll(PDO::FETCH_KEY_PAIR);
+        $custom = json_decode($fresh['custom'] ?? '[]', true, 512, JSON_THROW_ON_ERROR);
+        $enabled = json_decode($fresh['enabled'] ?? '[]', true, 512, JSON_THROW_ON_ERROR);
+    }
+    [$registered,$activated] = themeContentTypes($choices[$chosen], $catalog, $custom, $enabled);
+    $labels = ['page' => 'Sayfalar'] + $catalog + $registered;
     $existing = $db->prepare('SELECT id FROM posts WHERE slug=?');
+    $counts = [];
     foreach ($seed['posts'] as $record) {
-        if (! isset($catalog[$record['type']]) && ! ($record['type'] === 'page' && isset($choices[$chosen]['pageTemplates'][$record['slug']]))) {
+        $type = $record['type'];
+        $slug = $record['slug'];
+        if (! isset($labels[$type]) || ($type === 'page' && ! isset($choices[$chosen]['pageTemplates'][$slug])) || ! is_string($slug) || ! trim($slug)) {
+            $skipped++;
+
             continue;
         }
+        $existing->execute([$slug]);
+        if ($existing->fetchColumn() || isset($missing[$slug])) {
+            $kept++;
+
+            continue;
+        }
+        $missing[$slug] = $record;
+        $counts[$type] = ($counts[$type] ?? 0) + 1;
+    }
+    if (! $apply) {
+        return;
+    }
+    $insert = $db->prepare("INSERT INTO posts(type,name,slug,body,title,description,category,tags,status,updated,cover) VALUES(?,?,?,?,?,?,?,'','publish',UTC_TIMESTAMP(),?)");
+    foreach ($missing as $record) {
         if ($record['type'] !== 'page') {
-            $enabled[] = $record['type'];
-        }
-        $existing->execute([$record['slug']]);
-        if ($existing->fetchColumn()) {
-            continue;
+            $activated[] = $record['type'];
         }
         $cover = 0;
         if (! empty($record['image'])) {
             $image = basename($record['image']);
             $path = $directory.'/assets/images/'.$image;
+            if (! is_file($path) || is_link($path)) {
+                throw new RuntimeException;
+            }
             $mime = getimagesize($path)['mime'] ?? '';
             if (in_array($mime, ['image/webp', 'image/png', 'image/jpeg'], true)) {
                 $db->prepare('INSERT INTO media(name,mime,data) VALUES(?,?,?)')->execute([$image, $mime, file_get_contents($path)]);
@@ -41,18 +73,19 @@ if ($mark->rowCount()) {
             }
         }
     }
-    saveOption($db, 'enabled', json_encode(array_values(array_unique($enabled))));
-    if (! $contacts && ! isset($site['contacts'])) {
-        foreach ($seed['contacts'] ?? [] as $kind => $value) {
-            if (isset($contactTypes[$kind])) {
-                $site['contacts'][$kind] = ['type' => $kind, 'label' => $contactTypes[$kind], 'value' => $value, 'active' => true];
-            }
-        }
-        saveOption($db, 'site', json_encode($site, JSON_THROW_ON_ERROR));
+    if ($registered !== $custom) {
+        saveOption($db, 'custom', json_encode($registered, JSON_THROW_ON_ERROR));
     }
+    $activated = array_values(array_unique($activated));
+    if ($activated !== $enabled) {
+        saveOption($db, 'enabled', json_encode($activated, JSON_THROW_ON_ERROR));
+    }
+    saveOption($db, 'imported.'.$chosen, '1');
+    $db->commit();
+    redirectTo('page=themes&design='.$chosen.'&demo=1&added='.count($missing));
+} catch (Throwable $exception) {
+    if ($apply && $db->inTransaction()) {
+        $db->rollBack();
+    }
+    $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'Demo içeriği işlenemedi. Paket ve görselleri kontrol edip sayfayı yenileyin.';
 }
-if (! $standalone) {
-    return;
-}
-$db->commit();
-redirectTo('page=themes&design='.$chosen.'&saved=1');

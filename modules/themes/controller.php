@@ -31,8 +31,10 @@ if (! is_string($path) || ! isset($files[$path])) {
 }
 $target = $directory.'/'.$path;
 $editorUrl = 'page=themes&design='.$chosen.'&file='.rawurlencode($path);
-if (isset($_POST['importContent'],$designs[$chosen]['directory'])) {
+if ((isset($_GET['demo']) || isset($_POST['importContent'])) && isset($designs[$chosen]['directory']) && (string) $chosen === ($_GET['design'] ?? '') && is_file($directory.'/content.json')) {
     require __DIR__.'/import-content.php';
+
+    return;
 }
 if (isset($_POST['source'])) {
     try {

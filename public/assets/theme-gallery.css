@@ -42,3 +42,19 @@
 .themeUpdate{padding:10px 12px;margin-top:8px;background:#eaf4ee;color:#19563e;border-radius:8px;font-size:13px}
 .themeUpdate p{margin:10px 0;line-height:1.5}
 .themeUpdate input{width:100%;min-width:0}
+
+.demoAction,.demoHead,.demoStats{display:flex;align-items:center;gap:12px}
+.demoAction{margin:12px;padding:14px;border-radius:10px;background:#f1ede7;color:#102239;font-size:13px;font-weight:650}
+.demoAction:hover,.demoAction:focus-visible{background:#e4dcd2}
+.demoAction span{margin-left:auto;font-size:18px}
+.demoPanel{max-width:780px;margin:22px auto;padding:clamp(16px,4vw,36px);background:var(--card,#fff);border:1px solid var(--line);border-radius:18px}
+.demoHead svg{width:40px;height:40px}
+.demoHead h1{margin:4px 0;font-size:clamp(22px,3vw,30px)}
+.demoStats{margin:24px 0;flex-wrap:wrap}
+.demoStats span{flex:1 1 130px;background:#f6f4f0;color:#526175;padding:16px;border-radius:12px;font-size:13px}
+.demoStats b{display:block;color:#102239;font-size:26px}
+.demoPanel details{padding:14px 0;border-bottom:1px solid var(--line)}
+.demoPanel summary{cursor:pointer;font-weight:600}
+.demoPanel p,.demoPanel li{line-height:1.6;overflow-wrap:anywhere}
+.demoPanel p{margin:18px 0}
+.demoDone{background:#eaf4ee;color:#19563e;border-radius:10px;padding:14px}
