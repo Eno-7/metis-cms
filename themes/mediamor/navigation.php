@@ -43,6 +43,10 @@ foreach ($groups as [$label,$ico,$links]) {
 <div class="drop <?= count($links) > 2 ? 'wide' : ''?>">
 <?php foreach ($links as $text => $query) { ?>
 <a href="?<?= e($query)?>"><?= icon(str_contains($query, 'edit=') ? 'plus' : (['Etiketler' => 'tags', 'Kategoriler' => 'folders', 'Menüler' => 'menu', 'Site sağlığı' => 'chart-column'][$text] ?? $ico))?><span><?= e((string) $text)?><small><?= e($hints[$text] ?? 'Kayıtları yönet')?></small></span></a>
-<?php } ?></div></details>
+<?php } ?>
+<?php if ($label === 'Modüller' && count($links) > 6) { ?>
+<button type="button" class="module-more" hidden aria-expanded="false"><span>Tümünü göster</span><?= icon('chevron-down')?></button>
+<?php } ?>
+</div></details>
 <?php }
 } ?>

@@ -7,8 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="/assets/metis-icon.svg">
 <title><?= e($current['title'])?> · Metis CMS</title>
 <link rel="stylesheet" href="assets/<?= e($theme)?>.css">
-<link rel="stylesheet" href="assets/retail.css?v=metis1">
-<script src="assets/retail.js" defer></script>
+<link rel="stylesheet" href="assets/retail.css?v=modules2">
+<script src="assets/retail.js?v=modules2" defer></script>
 <link rel="stylesheet" href="assets/settings.css"><link rel="stylesheet" href="assets/assets-picker.css"><link rel="stylesheet" href="assets/account.css?v=2"></head>
 <body>
 <header class="mast">

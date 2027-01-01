@@ -117,3 +117,21 @@ if(seo){
  };
  seo.oninput=update;update();
 }
+
+for(const button of all('.mast nav .module-more')){
+ const list=button.parentElement,menuItem=button.closest('details');
+ const setExpanded=expanded=>{
+  list.classList.toggle('modules-short',!expanded);
+  button.setAttribute('aria-expanded',String(expanded));
+  button.querySelector('span').textContent=expanded?'Daha az göster':'Tümünü göster';
+  if(!expanded)list.scrollTop=0;
+ };
+ setExpanded(false);
+ button.hidden=false;
+ button.addEventListener('click',()=>{
+  const expanding=button.getAttribute('aria-expanded')==='false';
+  setExpanded(expanding);
+  if(expanding)list.querySelector('a:nth-of-type(7)').focus();
+ });
+ menuItem.addEventListener('toggle',()=>{if(!menuItem.open)setExpanded(false)});
+}

@@ -53,3 +53,9 @@ body .rm-current{background:var(--card)}
 body .rm-icon{background:var(--stone)}
 body .rm-drop{background:var(--bg);border-color:var(--sand)}
 body .rm-drop:is(:hover,.over,:focus-within){background:var(--stone);border-color:var(--mute)}
+
+.mast nav .drop.modules-short>a:nth-of-type(n+7){display:none}
+.mast nav .drop .module-more:not([hidden]){display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:8px;position:sticky;bottom:-10px;width:100%;background:var(--card);color:var(--ink);border-top:1px solid var(--line);padding:13px 10px;margin-top:6px;font-size:13px;font-weight:600}
+.mast nav .drop .module-more:hover{background:var(--bg)}
+.mast nav .drop .module-more i{width:16px;height:16px}
+.mast nav .module-more[aria-expanded=true] i{transform:rotate(180deg)}
