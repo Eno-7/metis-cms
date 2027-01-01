@@ -78,7 +78,8 @@ if (PHP_SAPI !== 'cli' && in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], 
 $seo['url'] = rtrim($siteBase, '/').$canonicalPath;
 $seo['name'] = $designId === $active ? $seo['name'] : $design['name'];
 $nonce = bin2hex(random_bytes(16));
-header("Content-Security-Policy: default-src 'none'; script-src 'nonce-$nonce'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: data:; frame-src https://www.google.com; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");
+require_once __DIR__.'/../plugins/site-head.php';
+$measurementHead = metisSiteHead($extensions, $nonce, $isAdmin, "default-src 'none'; script-src 'nonce-$nonce'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: data:; frame-src https://www.google.com; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");
 $wrapper = $templates['components/form.tpl'] ?? '<form class="contactForm" id="quote-form" method="post" action="{{form_action}}">{{form_token}}{{form_notice}}{{form_fields}}</form>';
 $form = strtr($wrapper, [
     '{{form_action}}' => e(publicPath($post['slug'] ?? 'iletisim', $lang, $designId)).'#quote-form',
@@ -131,7 +132,7 @@ $markup = preg_replace_callback('~{{theme:([a-zA-Z0-9_-]+)}}~', static function 
 foreach (['cover' => $post['cover'] ?? 0, 'logo' => $site['logo'] ?? 0, 'price' => isset($post['price_kurus'])] as $field => $present) {
     $markup = preg_replace('~{{#has_'.$field.'}}(.*?){{/has_'.$field.'}}~s', $present ? '$1' : '', $markup);
 }
-$values += $extensions->blocks($markup,$templates);
+$values += $extensions->blocks($markup, $templates);
 $markup = contentLoops($db, $markup, $types, $designId, $lang, $categoryName ?? null);
 ?>
 <!doctype html>
@@ -146,6 +147,7 @@ $markup = contentLoops($db, $markup, $types, $designId, $lang, $categoryName ?? 
 <link rel="stylesheet" href="<?= e($assetUrl.$style) ?>">
 <?php }
 } ?>
+<?= $measurementHead ?>
 <?= $extensions->assets($nonce) ?>
 </head><body data-assets="<?= e($assetUrl) ?>">
 <?= str_replace('src="?media=', 'src="/?media=', strtr($markup, $values)) ?>

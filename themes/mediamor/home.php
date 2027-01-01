@@ -1,3 +1,8 @@
+<?php
+require_once $root.'/modules/plugins/site-head.php';
+$nonce = bin2hex(random_bytes(16));
+$measurementHead = metisSiteHead($extensions, $nonce, $isAdmin, "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' https:; base-uri 'none'; form-action 'self'; frame-src https://www.google.com; frame-ancestors 'self'");
+?>
 <!doctype html>
 <html lang="<?= $lang?>"><head>
 <meta charset="utf-8">
@@ -5,6 +10,7 @@
 <?php require $root.'/modules/seo/head.php'; ?>
 <style><?= $templates['assets/style.css'] ?></style>
 <style><?= $templates['assets/form.css'] ?></style>
+<?= $measurementHead ?>
 </head><body>
 <?php if (count($languages) > 1) { ?><div class="langs"><?php foreach ($languages as $code => $name) { ?><a hreflang="<?= $code?>" href="?<?= isset($post) ? 'slug='.e($post['slug']) : ($isContact ? 'preview=1&amp;contact=1' : 'preview=1')?>&lang=<?= $code?>"><?= e($name)?></a><?php } ?></div><?php } ?>
 <?php ob_start(); ?>
