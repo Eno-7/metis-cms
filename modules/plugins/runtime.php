@@ -40,10 +40,10 @@ final class PluginRuntime
         return isset($this->loaded[$slug]);
     }
 
-    public function hook(string $name, mixed $value): mixed
+    public function hook(string $name, mixed $value, ?string $exclude = null): mixed
     {
-        foreach ($this->loaded as $definition) {
-            if (isset($definition['hooks'][$name])) {
+        foreach ($this->loaded as $slug => $definition) {
+            if ($slug !== $exclude && isset($definition['hooks'][$name])) {
                 $value = $definition['hooks'][$name]($value, $this->db);
             }
         }

@@ -20,33 +20,8 @@ if ($manualCheck || $age >= (empty($checkCache['offline']) ? 900 : 60)) {
     }
     saveOption($db, $cacheKey, json_encode($checkCache, JSON_THROW_ON_ERROR));
 }
-$available = [];
-$updateCount = 0;
-if (empty($checkCache['offline'])) {
-    foreach ($checkCache['items'] ?? [] as $package) {
-        if ($checkingPlugins) {
-            if (($package['distribution'] ?? '') !== 'signed') {
-                continue;
-            }
-            $packageId = $package['id'];
-            $available[$packageId] = $package;
-            if (isset($registry[$packageId]) && version_compare($package['version'], $registry[$packageId]['version'], '>')) {
-                $updateCount++;
-            }
-        } else {
-            $available[themeKey($package)] = $package;
-        }
-    }
-    if (! $checkingPlugins) {
-        foreach ($groups as $groupKey => $copies) {
-            $firstId = array_key_first($copies);
-            $installedTheme = $copies[$firstId];
-            if (isset($available[$groupKey]) && uploadedTheme($installedTheme, $firstId, $root.'/content/themes') && ($installedTheme['slug'] ?? '') === $available[$groupKey]['slug'] && version_compare($available[$groupKey]['version'], themeVersion($installedTheme), '>')) {
-                $updateCount++;
-            }
-        }
-    }
-}
+require_once __DIR__.'/available.php';
+[$available, $updateCount] = metisAvailableUpdates($checkCache, $checkingPlugins, $registry, $groups ?? [], $root);
 ?>
 <form method="post" style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 0;margin-bottom:14px;border-bottom:1px solid var(--line)">
 <?= tokenField() ?>

@@ -1,5 +1,10 @@
 # Metis CMS
 
+## 1.6.5
+
+- Kontrol panelindeki Son içerikler tablosu kaldırıldı. İçerik sayaçları, son üç form mesajı ve güncelleme durumu gösterilir.
+- Metis Analytics etkin olduğunda 7, 28 ve 90 günlük trafik grafikleri, etkileşimler, popüler sayfalar, arama sorguları, trafik kaynakları ve cihaz dağılımı panelde yer alır.
+
 ## 1.6.4
 
 - Metis Analytics 1.1.2 ile GA4 ziyaretçi ölçümü tema dosyalarını düzenlemeden etkinleştirilebilir. Yönetici ziyaretleri isteğe bağlı olarak hariç tutulabilir.
