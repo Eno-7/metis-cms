@@ -1,0 +1,12 @@
+.mt-suite{max-width:1080px;margin:2rem auto;padding:clamp(14px,3vw,36px);font:16px/1.55 system-ui;color:inherit}
+.mt-suite nav,.mt-suite .mt-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #8997aa55}
+.mt-suite nav a,.mt-suite button{display:inline-block;padding:10px 15px;border-radius:9px;background:#edf1f6;color:#13243e;text-decoration:none;border:0;cursor:pointer;font:600 14px system-ui}
+.mt-suite nav a[aria-current],.mt-suite button[name]{background:#112641;color:white}
+.mt-suite form{display:grid;gap:18px;padding:24px 0;justify-items:start}
+.mt-suite label,.mt-suite #mt-fields{display:block;width:100%;font-weight:550}
+.mt-suite input:not([type=checkbox]),.mt-suite textarea,.mt-suite select{display:block;box-sizing:border-box;border:1px solid #8799ab80;background:transparent;color:inherit;border-radius:8px;font:inherit;padding:12px;width:100%;margin-top:5px}
+.mt-suite textarea{min-height:110px}
+.mt-suite .mt-line>*{flex:1 1 130px;min-width:0;overflow-wrap:anywhere}
+.mt-suite .mt-line button{flex:0 0 auto}
+.mt-suite [role=status]{padding:16px;background:#45bba81c;border-left:3px solid #248173}
+.mt-suite input[type=checkbox]{width:18px;height:18px;vertical-align:middle}

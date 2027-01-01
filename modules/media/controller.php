@@ -13,7 +13,7 @@ if (isset($_FILES['image'])) {
     if (! $image || ! in_array($image['mime'], ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/vnd.microsoft.icon', 'image/x-icon'], true)) {
         $error = 'Geçerli bir JPG, PNG, GIF veya WebP yükleyin. Üst sınır 5 MB.';
     } else {
-        $db->prepare('INSERT INTO media(name,mime,data) VALUES (?,?,?)')->execute([$file['name'], $image['mime'], file_get_contents($file['tmp_name'])]);
+        suiteUpload($db, $file['name'], $image['mime'], file_get_contents($file['tmp_name']));
         if (isset($_GET['picker'])) {
             echo json_encode(['id' => (int) $db->lastInsertId(), 'name' => $file['name']]);
             exit;

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 $options = $db->query('SELECT `key`,value FROM options')->fetchAll(PDO::FETCH_KEY_PAIR);
+require_once $root.'/modules/suite/common.php';
 $seo = json_decode($options['seo'] ?? '[]', true, 512, JSON_THROW_ON_ERROR);
 require "$root/modules/general/fields.php";
 $site = json_decode($options['site'] ?? '[]', true);
@@ -47,7 +48,7 @@ if (isset($_GET['media'])) {
     }
     header('X-Content-Type-Options: nosniff');
     header('Content-Type: '.$file['mime']);
-    echo $file['data'];
+    suiteImage($file);
     exit;
 }
 function tokenField(): string
@@ -152,11 +153,12 @@ function cleanHtml(string $html, bool $formFields = false): string
     return $render($doc->getElementsByTagName('body')->item(0));
 }
 require_once $root.'/modules/plugins/runtime.php';
-$packages = new PluginPackages($db,$root.'/content/plugins');
-$registry = json_decode($options['plugins.registry'] ?? '{}',true,32,JSON_THROW_ON_ERROR);
-$recovery = $isAdmin && ($_GET['page'] ?? '')==='plugins' && isset($_GET['safe']);
-$extensions = new PluginRuntime($db,$packages,$recovery ? [] : $registry);
+$packages = new PluginPackages($db, $root.'/content/plugins');
+$registry = json_decode($options['plugins.registry'] ?? '{}', true, 32, JSON_THROW_ON_ERROR);
+$recovery = $isAdmin && ($_GET['page'] ?? '') === 'plugins' && isset($_GET['safe']);
+$extensions = new PluginRuntime($db, $packages, $recovery ? [] : $registry);
 $extensions->dispatch($path);
+suiteStart($path);
 $siteBase = $seo['url'];
 require $root.'/modules/themes/urls.php';
 require $root.'/modules/terms/products.php';
@@ -222,6 +224,12 @@ if (isset($_GET['preview']) || isset($_GET['slug'])) {
     }
     if (isset($post) && $post['type'] === 'post' && ($options['comments'] ?? '1') === '1') {
         if (isset($_POST['comment']) && trim($_POST['comment']) !== '' && trim($_POST['author']) !== '') {
+            $reason = suiteCheck('comment');
+            if ($reason !== '' || time() - ($_SESSION['lastComment'] ?? 0) < 30) {
+                http_response_code(422);
+                exit(e($reason ?: '30 saniye bekleyin.'));
+            }
+            $_SESSION['lastComment'] = time();
             $db->prepare('INSERT INTO comments(post,author,body) VALUES(?,?,?)')->execute([$post['id'], mb_substr(trim($_POST['author']), 0, 80), mb_substr(trim($_POST['comment']), 0, 2000)]);
             if ($designId < 0) {
                 header('Location: '.postPath($post['type'], $post['slug'], $lang, $designId).'?pending=1', true, 303);
@@ -235,7 +243,7 @@ if (isset($_GET['preview']) || isset($_GET['slug'])) {
         $commentRows = $comments->fetchAll(PDO::FETCH_ASSOC);
         $commentList = componentRows($templates['components/comments.tpl'] ?? '<h2>Yorumlar</h2>{{#items}}<p><b>{{item.author}}</b> {{item.body}}</p>{{/items}}', $commentRows);
         $commentForm = strtr($templates['components/comment-form.tpl'] ?? '{{notice}}<form method="post">{{token}}<input name="author" required placeholder="Adınız"><textarea name="comment" required placeholder="Yorumunuz"></textarea><button>Gönder</button></form>', [
-            '{{token}}' => tokenField(), '{{notice}}' => isset($_GET['pending']) ? '<p>Yorumunuz onay bekliyor.</p>' : '',
+            '{{token}}' => tokenField().suiteGuard('comment'), '{{notice}}' => isset($_GET['pending']) ? '<p>Yorumunuz onay bekliyor.</p>' : '',
         ]);
         $content .= $commentList.$commentForm;
     }

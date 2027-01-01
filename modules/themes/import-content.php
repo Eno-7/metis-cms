@@ -60,7 +60,7 @@ try {
             }
             $mime = getimagesize($path)['mime'] ?? '';
             if (in_array($mime, ['image/webp', 'image/png', 'image/jpeg'], true)) {
-                $db->prepare('INSERT INTO media(name,mime,data) VALUES(?,?,?)')->execute([$image, $mime, file_get_contents($path)]);
+                suiteUpload($db, $image, $mime, file_get_contents($path));
                 $cover = (int) $db->lastInsertId();
             }
         }

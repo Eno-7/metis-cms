@@ -10,3 +10,7 @@
 *.pem
 .idea/
 /content/plugins/
+
+/config/site-secrets.php
+/config/.page-cache/
+/content/media/

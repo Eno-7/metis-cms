@@ -17,14 +17,14 @@ foreach ($registry as $slug => $info) {
     }
 }
 $groups[] = ['Araçlar', 'briefcase-business', ['Dışa aktar' => 'page=tools', 'Site sağlığı' => 'page=tools&health=1']];
-$groups[] = ['Ayarlar', 'settings', ['Genel Ayarlar' => 'page=general', 'SEO Ayarları' => 'page=seo', 'Tartışma' => 'page=tools&discussion=1']];
+$groups[] = ['Ayarlar', 'settings', ['Genel Ayarlar' => 'page=general', 'SEO Ayarları' => 'page=seo', 'Site hizmetleri' => 'page=suite', 'Tartışma' => 'page=tools&discussion=1']];
 if (isset($types['product'])) {
     $extra['Ürün kategorileri'] = 'page=terms&kind=product';
 }
 if (isset($extra)) {
     $groups[] = ['Modüller', 'folders', $extra];
 }
-foreach (array_diff_key($modules, array_flip(['store', 'account', 'dashboard', 'plugins', 'tools', 'themes', 'general', 'seo', 'content', 'menus', 'media', 'comments', 'terms', 'slider'])) as $moduleKey => $mod) {
+foreach (array_diff_key($modules, array_flip(['suite', 'store', 'account', 'dashboard', 'plugins', 'tools', 'themes', 'general', 'seo', 'content', 'menus', 'media', 'comments', 'terms', 'slider'])) as $moduleKey => $mod) {
     $groups[] = [$mod['title'], $mod['icon'], [$mod['title'] => 'page='.urlencode($moduleKey)]];
 }
 $hints = ['Tüm yazılar' => 'Yayınları listele ve düzenle', 'Yeni yazı ekle' => 'Editörü aç', 'Kategoriler' => 'İçerikleri gruplandır', 'Etiketler' => 'Konuları yönet', 'Temalar' => 'Yükle ve önizle', 'Menüler' => 'Site bağlantılarını sırala', 'Kütüphane' => 'Görselleri incele', 'Yeni ortam ekle' => 'Dosya yükle', 'Tüm sayfalar' => 'Sayfaları yönet', 'Yeni sayfa ekle' => 'Boş sayfa oluştur', 'Genel Ayarlar' => 'Marka, iletişim ve diller', 'SEO Ayarları' => 'Başlık ve meta açıklaması', 'Tartışma' => 'Yorum tercihleri', 'Dışa aktar' => 'JSON dosyası indir', 'Site sağlığı' => 'Sistem bilgilerini gör', 'Yüklü eklentiler' => 'Modülleri etkinleştir', 'Yeni içerik türü' => 'Özel modül oluştur'];

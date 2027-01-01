@@ -1,5 +1,5 @@
 <link rel="stylesheet" href="/assets/management.css?v=1">
-<div class="intro"><div><h1>İletişim formu</h1><p>Gelen mesajları inceleyin ve e-posta bildirimlerini yönetin.</p></div>
+<div class="intro"><div><h1>İletişim formu</h1><a href="?page=suite">Form oluşturucu ↗</a><p>Gelen mesajları inceleyin ve e-posta bildirimlerini yönetin.</p></div>
 <?php if ($formLink) { ?><a href="<?= e($formLink) ?>" target="_blank" rel="noopener"><?= icon('eye') ?>Formu gör</a><?php } ?></div>
 <div class="manage inboxLayout">
 <section class="records">

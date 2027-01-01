@@ -1,5 +1,10 @@
 # Metis CMS
 
+## 1.7.0
+
+- Ayarlar menüsüne form oluşturucu, SMTP testi, Turnstile, aydınlatma ve çerez tercihleri eklendi.
+- Sayfa SEO, 301 yönlendirmeleri, önbellek, WebP, dosya depolama ve CDN ayarları eklendi.
+
 ## 1.6.6
 
 - Metis Analytics ziyaretçi ölçümü etkin temanın iç sayfalarında da çalışır. Taslak ve tema önizlemeleri ölçüm dışında kalır.

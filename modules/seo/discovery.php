@@ -30,6 +30,9 @@ foreach ($db->query("SELECT type,slug,category FROM posts WHERE status='publish'
 header('Content-Type: application/xml; charset=UTF-8');
 echo '<?xml version="1.0" encoding="UTF-8"?>', "\n", '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', "\n";
 foreach (array_unique(array_merge($paths, $categories)) as $location) {
+    if (! empty(suiteConfig()['seo'][$location]['noindex']) || isset(suiteConfig()['redirects'][$location])) {
+        continue;
+    }
     echo '<url><loc>', htmlspecialchars($origin.$location, ENT_XML1 | ENT_QUOTES, 'UTF-8'), "</loc></url>\n";
 }
 echo "</urlset>\n";

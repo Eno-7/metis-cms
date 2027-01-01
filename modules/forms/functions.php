@@ -22,6 +22,10 @@ function contactList(array $contacts): string
 
 function receiveContact(PDO $db, string $recipient, string $lang, int $designId, array $hooks): string
 {
+    $reason = suiteCheck();
+    if ($reason !== '') {
+        return $reason;
+    }
     $name = trim(filter_input(INPUT_POST, 'sender') ?? '');
     $email = trim(filter_input(INPUT_POST, 'email') ?? '');
     $message = trim(filter_input(INPUT_POST, 'message') ?? '');
@@ -51,7 +55,7 @@ function receiveContact(PDO $db, string $recipient, string $lang, int $designId,
     themeHook($hooks, 'contact_saved', [$submission]);
     $recipient = themeHook($hooks, 'contact_recipient', [$recipient, $submission], $recipient);
     if (is_string($recipient) && $recipient && filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
-        $accepted = function_exists('mail') && @mail($recipient, 'Yeni iletisim formu', "$name\n$email\n\n$message", 'Content-Type: text/plain; charset=UTF-8');
+        $accepted = suiteMail($recipient, 'Yeni iletişim formu', "$name\n$email\n\n$message");
         $db->prepare('UPDATE submissions SET delivery=? WHERE id=?')->execute([$accepted ? 'Posta sistemine iletildi' : 'Gönderilemedi', $id]);
     }
     $_SESSION['received'] = true;

@@ -1,0 +1,5 @@
+#mt-consent{position:fixed;left:12px;bottom:12px;z-index:2147483640;max-width:min(440px,calc(100vw - 24px));max-height:80vh;overflow:auto;border-radius:14px;background:white;color:#13233b;box-shadow:0 4px 32px #101e3740;padding:6px;box-sizing:border-box;font:15px/1.5 system-ui}
+#mt-consent p{margin:10px;color:inherit;font:inherit}
+#mt-consent a{color:#215792;text-decoration:underline}
+#mt-consent button{border:0;padding:10px 14px;margin:3px;border-radius:9px;cursor:pointer;background:#173551;color:white;font:600 14px system-ui}
+#mt-consent button:only-child{background:white;color:#173551;padding:2px;font-size:12px}

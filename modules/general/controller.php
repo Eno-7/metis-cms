@@ -56,7 +56,7 @@ try {
                     if (! $info || ! in_array($info['mime'], ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/vnd.microsoft.icon', 'image/x-icon'])) {
                         throw new InvalidArgumentException($label.' için geçerli bir görsel seçin (en fazla 5 MB).');
                     }
-                    $db->prepare('INSERT INTO media(name,mime,data) VALUES(?,?,?)')->execute([$upload['name'], $info['mime'], file_get_contents($upload['tmp_name'])]);
+                    suiteUpload($db, $upload['name'], $info['mime'], file_get_contents($upload['tmp_name']), false);
                     $id = (int) $db->lastInsertId();
                 } elseif ($id && ! isset($assets[$id])) {
                     throw new InvalidArgumentException('Görsel bulunamadı.');

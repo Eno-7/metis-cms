@@ -83,7 +83,7 @@ $measurementHead = metisSiteHead($extensions, $nonce, $isAdmin, "default-src 'no
 $wrapper = $templates['components/form.tpl'] ?? '<form class="contactForm" id="quote-form" method="post" action="{{form_action}}">{{form_token}}{{form_notice}}{{form_fields}}</form>';
 $form = strtr($wrapper, [
     '{{form_action}}' => e(publicPath($post['slug'] ?? 'iletisim', $lang, $designId)).'#quote-form',
-    '{{form_token}}' => tokenField().'<input type="hidden" name="sendContact" value="1">',
+    '{{form_token}}' => tokenField().suiteGuard().'<input type="hidden" name="sendContact" value="1">',
     '{{form_notice}}' => $notice ? '<p role="status">'.e($notice).'</p>' : '',
     '{{form_fields}}' => contentLoops($db, $templates['modules/form.tpl'] ?? $templates['parts/form.tpl'] ?? file_get_contents(__DIR__.'/../forms/default.tpl'), $types, $designId, $lang),
 ]);
