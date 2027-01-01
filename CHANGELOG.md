@@ -1,5 +1,10 @@
 # Metis CMS
 
+## 1.6.6
+
+- Metis Analytics ziyaretçi ölçümü etkin temanın iç sayfalarında da çalışır. Taslak ve tema önizlemeleri ölçüm dışında kalır.
+- Mevcut ölçüm kimliği ve yönetici ziyaretlerini hariç tutma ayarı korunur.
+
 ## 1.6.5
 
 - Kontrol panelindeki Son içerikler tablosu kaldırıldı. İçerik sayaçları, son üç form mesajı ve güncelleme durumu gösterilir.

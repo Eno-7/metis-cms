@@ -51,7 +51,9 @@ if ($prettyRequest) {
     $routes = $designs[$requestedDesign]['pages'] ?? [];
     unset($_GET['slug'],$_GET['contact'],$_GET['section']);
     $_GET['preview'] = 1;
-    $_GET['design'] = $requestedDesign;
+    if (isset($_GET['design']) || str_starts_with($requestPath, '/onizleme/')) {
+        $_GET['design'] = $requestedDesign;
+    }
     if (count($segments) === 1 && ($routeName === 'anasayfa' || isset($routes[$routeName]))) {
         $_GET['section'] = $routeName;
         if (isset($sitePages[$routeName])) {
