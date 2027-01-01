@@ -44,6 +44,14 @@ foreach ($groups as [$label,$ico,$links]) {
     $selected = false;
     foreach ($links as $query) {
         parse_str(explode('#', $query)[0], $parts);
+        if ($page === 'tools' && isset($_GET['discussion'])) {
+            $selected = ($parts['page'] ?? '') === 'tools' && isset($parts['discussion']);
+            if ($selected) {
+                break;
+            }
+
+            continue;
+        }
         if (! array_diff_assoc($parts, array_filter($_GET + ['page' => $page, 'type' => $type ?? '', 'kind' => $kind ?? ''], 'is_string'))) {
             $selected = true;
         }

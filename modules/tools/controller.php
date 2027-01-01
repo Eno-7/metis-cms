@@ -10,3 +10,7 @@ if ($_POST) {
     saveOption($db, 'comments', isset($_POST['comments']) ? '1' : '0');
     redirectTo('page=tools&discussion=1&saved=1');
 }
+
+if (isset($_GET['discussion'])) {
+    $current['title'] = 'Ayarlar › Tartışma ayarları';
+}
