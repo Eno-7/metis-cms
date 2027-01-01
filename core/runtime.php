@@ -28,6 +28,7 @@ if (! isset($site['socialAccounts'])) {
 $languages = json_decode($options['languages'] ?? '{"tr":"Türkçe"}', true);
 $defaultLang = $options['defaultLang'] ?? 'tr';
 $lang = is_string($_GET['lang'] ?? null) && isset($languages[$_GET['lang']]) ? $_GET['lang'] : $defaultLang;
+require_once "$root/modules/translations/public.php";
 require "$root/modules/plugins/catalog.php";
 $catalog = array_merge(...array_values($profiles));
 $custom = json_decode($options['custom'] ?? '[]', true);
@@ -209,6 +210,7 @@ if (isset($_GET['preview']) || isset($_GET['slug'])) {
             http_response_code(404);
             exit('İçerik bulunamadı.');
         }
+        $post = localeRow($post, $lang);
         $seo['title'] = $post['title'] ?: $post['name'].' · '.$seo['name'];
         $seo['description'] = $post['description'] ?: mb_substr(strip_tags($post['body']), 0, 160);
         $seo['url'] = rtrim($seo['url'], '/').'/?slug='.$post['slug'];
@@ -216,8 +218,9 @@ if (isset($_GET['preview']) || isset($_GET['slug'])) {
         $price = $post['type'] === 'product' && $post['price_kurus'] !== null ? '<p class="product-price">'.productPrice($post['price_kurus']).'</p>' : '';
         $content = $cover.'<article><h1>'.e($post['name']).'</h1>'.$price.$post['body'].'</article>';
     } else {
-        foreach ($db->query("SELECT type,name,slug FROM posts WHERE status='publish' ORDER BY updated DESC") as $item) {
+        foreach ($db->query("SELECT id,type,name,slug FROM posts WHERE status='publish' ORDER BY updated DESC") as $item) {
             if (isset($types[$item['type']])) {
+                $item = localeRow($item, $lang);
                 $content .= '<p><a href="?slug='.e($item['slug']).'&amp;lang='.$lang.'">'.e($item['name']).'</a></p>';
             }
         }

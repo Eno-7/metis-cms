@@ -4,6 +4,14 @@ function publicPath(string $path, string $lang, int $designId): string
 {
     global $defaultLang,$active;
 
+    if (function_exists('localeMap')) {
+        $parts = explode('/', $path);
+        $last = count($parts) - 1;
+        if ($last === 0 || in_array($parts[0], ['urunler', 'markalar', 'bilgi', 'sayfa', 'blog', 'icerik'], true)) {
+            $parts[$last] = localeMap()[$lang][$parts[$last]] ?? $parts[$last];
+            $path = implode('/', $parts);
+        }
+    }
     if ($path === 'anasayfa' && $designId === $active && $lang === $defaultLang) {
         return '/';
     }
@@ -46,6 +54,10 @@ if ($prettyRequest) {
     $lang = $defaultLang;
     if (count($segments) > 1 && isset($languages[$segments[0]])) {
         $lang = array_shift($segments);
+    }
+    if (count($segments) && (count($segments) === 1 || ($segments[0] ?? '') !== 'urun-kategori')) {
+        $last = count($segments) - 1;
+        $segments[$last] = array_flip(localeMap()[$lang] ?? [])[$segments[$last]] ?? $segments[$last];
     }
     $routeName = $segments[0] ?? '';
     $routes = $designs[$requestedDesign]['pages'] ?? [];

@@ -73,7 +73,7 @@
     ?>
 <div class="intro"><div><h1><?= e($types[$type])?></h1><p><?= $demo ? 'Örnek tablo · Bu kayıtlar veritabanına eklenmez.' : 'İçeriklerinizi düzenleyin, filtreleyin ve yayın durumlarını yönetin.'?></p></div>
 <?php if ($type === 'product') { ?><a href="?page=terms&kind=product"><?= icon('folders')?>Kategoriler</a><?php } ?><a href="?<?= $base?><?= $demo ? '' : '&demo=1'?>"><?= icon('files')?><?= $demo ? 'Kayıtlara dön' : 'Örnek tablo'?></a>
-<a class="primary" href="?<?= $base?>&edit=1"><?= icon('plus')?>Yeni ekle</a></div>
+<?php if (teamAllowed('content:'.$type, 'create')) {?><a class="primary" href="?<?= $base?>&edit=1"><?= icon('plus')?>Yeni ekle</a><?php }?></div>
 <div class="kpis"><?php foreach ([['Toplam kayıt', count($entries), 'files', '#5656eb', 'Tüm içerikler'], ['Yayında', $counts['publish'] ?? 0, 'globe', '#9255ee', 'Sitede görünür'], ['Taslaklar', $counts['draft'] ?? 0, 'pencil', '#11b38a', 'Yayın bekliyor'], ['Çöp kutusu', $counts['trash'] ?? 0, 'trash-2', '#0bb6cb', 'Geri yüklenebilir']] as [$title,$value,$ico,$color,$hint]) { ?>
 <div style="--accent:<?= $color?>"><i class="tileicon"><?= icon($ico)?></i><?= $title?><strong><?= $value?></strong><small><?= $hint?></small></div><?php } ?></div>
 <?php if (isset($_GET['saved'])) { ?><p>Kaydedildi.</p><?php } ?>

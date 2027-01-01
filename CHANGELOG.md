@@ -1,5 +1,10 @@
 # Metis CMS
 
+## 1.8.0
+
+- Kullanıcı rolleri, modül izinleri, oturum yönetimi ve iki aşamalı giriş eklendi.
+- Yedekleme, geri yükleme, çeviri ve dil bağlantıları eklendi.
+
 ## 1.7.0
 
 - Ayarlar menüsüne form oluşturucu, SMTP testi, Turnstile, aydınlatma ve çerez tercihleri eklendi.

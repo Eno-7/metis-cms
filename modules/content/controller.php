@@ -75,6 +75,11 @@ if ($_POST) {
             $selectedTemplate = $selection;
         }
     }
+    $collision = $db->prepare('SELECT post_id FROM team_texts WHERE slug=? AND post_id<>?');
+    $collision->execute([$data['slug'], $id]);
+    if ($collision->fetchColumn()) {
+        $error = 'Bu bağlantı bir çeviride kullanılıyor.';
+    }
     if (! $data['name'] || ! $data['slug']) {
         $error = 'Ad ve bağlantı gerekli.';
     } elseif (! isset($error)) {

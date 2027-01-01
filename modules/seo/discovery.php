@@ -19,6 +19,11 @@ foreach ($db->query("SELECT type,slug,category FROM posts WHERE status='publish'
     if (! isset($types[$entry['type']])) {
         continue;
     }
+    foreach (localeMap() as $language => $mapping) {
+        if (isset($mapping[$entry['slug']])) {
+            $paths[] = postPath($entry['type'], $entry['slug'], $language, $active);
+        }
+    }
     $paths[] = $active < 0 ? postPath($entry['type'], $entry['slug'], $defaultLang, $active) : '/?slug='.rawurlencode($entry['slug']);
     if ($entry['type'] === 'product' && isset($pages['urunler'])) {
         $category = categorySlug($entry['category'] ?? '');

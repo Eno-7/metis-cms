@@ -1,4 +1,7 @@
 <?php if (! empty($site['favicon'])) { ?><link rel="icon" href="/?media=<?= (int) $site['favicon']?>"><?php } ?>
+<?php if (isset($post) && $designId === $active) {
+    echo localeAlternates($post);
+}?>
 <title><?= e($seo['title'] ?: $seo['name'])?></title>
 <meta name="description" content="<?= e($seo['description'])?>">
 <link rel="canonical" href="<?= e($seo['url'])?>">

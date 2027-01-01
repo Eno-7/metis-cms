@@ -27,6 +27,9 @@ function contentLoops(PDO $db, string $markup, array $types, int $designId, stri
             $rows = array_values(array_filter($rows, static fn (array $row): bool => $row['slug'] === $match[1]));
         }
         foreach ($rows as $index => $row) {
+            if (function_exists('localeRow')) {
+                $row = localeRow($row, $lang);
+            }
             $name = e($row['name']);
             $image = $row['cover'] ? '<img loading="lazy" src="?media='.(int) $row['cover'].'" alt="'.$name.'">' : '';
             $piece = $m[2];

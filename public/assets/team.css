@@ -1,0 +1,19 @@
+.team-panel{max-width:1140px;margin:22px auto;padding:clamp(16px,3vw,36px);border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.team-panel h1{font-size:28px;letter-spacing:-.045em;margin:0 0 22px}
+.team-panel h2{margin:26px 0 14px;font-size:18px}
+.team-panel p,.team-panel time{color:var(--mute)}
+.team-panel summary,.team-panel a{cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.team-panel form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:end;padding:20px 0}
+.team-panel form :is(h2,.full){grid-column:1/-1}
+.team-panel .entry{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.team-panel .entry span{flex:1 1 240px}
+.team-panel :is(input:not([type=checkbox],[type=hidden]),select,textarea){width:100%;display:block;margin-top:6px;border-radius:9px;padding:11px 13px;font:inherit;background:var(--card);color:inherit;border:1px solid var(--line)}
+.team-panel textarea{min-height:180px}
+.team-panel input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#16765e}
+.team-panel button,.team-panel .primary{display:inline-flex;padding:12px 17px;border:0;background:#162b46;color:white;font-weight:600;justify-self:start;border-radius:9px;cursor:pointer;text-decoration:none}
+.team-panel button:hover{background:#225067}
+.team-panel code,.team-panel [role=status]{display:block;padding:14px;background:#13857312;border-left:3px solid #138573}
+.team-panel .scroll{overflow:auto}
+.team-panel table{width:100%;min-width:540px}
+.team-panel :is(td,th){text-align:left;padding:12px}
+@media(max-width:680px){.team-panel form{grid-template-columns:minmax(0,1fr)}}

@@ -1,5 +1,8 @@
 <?php
 
+if (! teamAllowed('media', 'create') && isset($_FILES['image'])) {
+    teamDeny($db, 'media');
+}
 if (isset($_GET['picker'])) {
     header('Content-Type: application/json');
     if (! isset($_FILES['image'])) {

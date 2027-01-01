@@ -2,4 +2,4 @@
 
 declare(strict_types=1);
 
-const METIS_VERSION = '1.7.0';
+const METIS_VERSION = '1.8.0';

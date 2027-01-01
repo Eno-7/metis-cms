@@ -20,7 +20,10 @@ final class CoreUpdater
             $db->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             $db->beginTransaction();
             $write("SET FOREIGN_KEY_CHECKS=0;\n");
-            foreach (['administrators', 'options', 'posts', 'media', 'terms', 'designs', 'comments', 'submissions'] as $table) {
+            foreach (['administrators', 'options', 'posts', 'media', 'terms', 'designs', 'comments', 'submissions', 'team_access', 'team_texts', 'team_audit', 'team_sessions'] as $table) {
+                if (str_starts_with($table, 'team_') && ! $db->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='$table'")->fetchColumn()) {
+                    continue;
+                }
                 $ddl = $db->query("SHOW CREATE TABLE `$table`")->fetch(PDO::FETCH_NUM)[1];
                 $write("DROP TABLE IF EXISTS `$table`;\n".$ddl.";\n");
                 $db->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
@@ -180,7 +183,7 @@ final class CoreUpdater
         foreach (array_reverse($rollback, true) as $path => $backup) {
             $target = dirname(__DIR__).'/'.$path;
             if ($backup !== null) {
-                self::put($target,file_get_contents($dir.'/'.$backup));
+                self::put($target, file_get_contents($dir.'/'.$backup));
             } elseif (is_file($target) && ! unlink($target)) {
                 throw new RuntimeException('Geri yükleme başarısız.');
             }

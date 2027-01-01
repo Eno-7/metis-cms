@@ -11,7 +11,7 @@ foreach ($fields as $field => $value) {
     $fields[$field] = trim(filter_input(INPUT_POST, $field) ?? $value);
 }
 $missing = [];
-foreach (['pdo_mysql', 'mbstring', 'dom', 'fileinfo', 'zip'] as $extension) {
+foreach (['pdo_mysql', 'mbstring', 'dom', 'fileinfo', 'zip', 'sodium'] as $extension) {
     if (! extension_loaded($extension)) {
         $missing[] = $extension;
     }
@@ -39,9 +39,12 @@ if ($_POST && ! $missing) {
             throw new InvalidArgumentException('Geçerli e-posta ve aynı yönetici parolasını iki kez girin. Parola en az 12 karakter, en fazla 72 bayt olmalı.');
         }
         $settings = array_diff_key($fields, ['email' => true]) + ['password' => $_POST['password'] ?? ''];
-        $stamp = installSite($settings, $fields['email'], $password, $siteUrl);
-        session_regenerate_id(true);
-        $_SESSION = ['authStamp' => $stamp, 'admin' => $fields['email'], 'seen' => time()];
+        installSite($settings, $fields['email'], $password, $siteUrl);
+        require_once $root.'/modules/security/access.php';
+        $db = mysqlConnection($settings);
+        teamSchema($db);
+        $firstAdmin = $db->query('SELECT id,email,password_hash FROM administrators ORDER BY id LIMIT 1')->fetch();
+        teamSession($db, $firstAdmin);
         header('Location: /?page=dashboard&installed=1', true, 303);
         exit;
     } catch (InvalidArgumentException $exception) {

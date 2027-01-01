@@ -15,8 +15,9 @@ if ($_POST) {
         $change = $db->prepare('UPDATE administrators SET password_hash=?,failures=0,locked_until=NULL WHERE id=? AND password_hash=?');
         $change->execute([$hash, $identity['id'], $identity['password_hash']]);
         if ($change->rowCount() === 1) {
-            session_regenerate_id(true);
-            $_SESSION = ['admin' => $identity['email'], 'authStamp' => hash('sha256', $hash), 'seen' => time()];
+            $db->prepare('DELETE FROM team_sessions WHERE uid=?')->execute([$identity['id']]);
+            $identity['password_hash'] = $hash;
+            teamSession($db, $identity);
             redirectTo('page=account&saved=1');
         }
         $error = 'Hesap değişti. Tekrar giriş yapın.';

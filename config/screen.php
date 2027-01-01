@@ -22,6 +22,7 @@
 <?php } ?>
 <label>E-posta<input type="email" name="email" autocomplete="username" value="<?= e($fields['email'] ?? '')?>" required></label>
 <div class="grid"><label>Yönetici parolası<input type="password" name="adminPassword" autocomplete="<?= $setup ? 'new-password' : 'current-password'?>" required <?= $setup ? 'minlength="12" placeholder="En az 12 karakter"' : ''?>></label>
+<?php if (! $setup) { ?><label>İki aşamalı doğrulama açıksa kod<input name="otp" autocomplete="one-time-code" placeholder="6 hane veya kurtarma kodu"></label><?php } ?>
 <?php if ($setup) { ?><label>Parolayı tekrarlayın<input type="password" name="confirm" minlength="12" autocomplete="new-password" required></label><?php } ?></div>
 <?php if ($setup) { ?><p>Metis kurumsal teması etkin olarak kurulacak.</p><?php } ?>
 <button <?= $setup ? ($missing ? 'disabled' : '') : 'name="login"'?>><?= $setup ? 'Bağlan ve kurulumu tamamla' : 'Giriş yap'?>　→</button>

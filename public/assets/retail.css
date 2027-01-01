@@ -59,3 +59,12 @@ body .rm-drop:is(:hover,.over,:focus-within){background:var(--stone);border-colo
 .mast nav .drop .module-more:hover{background:var(--bg)}
 .mast nav .drop .module-more i{width:16px;height:16px}
 .mast nav .module-more[aria-expanded=true] i{transform:rotate(180deg)}
+@media(min-width:1121px) and (max-width:1520px){
+ .mast nav{gap:3px}
+ .mast nav summary,.mast nav>a{padding-inline:7px;gap:5px;font-size:12px}
+ .mast .upper .account span{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(min-width:1121px) and (max-width:1310px){
+ .mast nav>details>summary>i:first-child,.mast nav>a>i:first-child{display:none}
+ .mast nav summary,.mast nav>a{padding-inline:6px}
+}

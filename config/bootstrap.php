@@ -57,18 +57,21 @@ if ($path === '/admin' || $path === '/admin/') {
 if ($path === '/' && ! isset($_GET['page']) && ! isset($_GET['slug']) && ! isset($_GET['media']) && ! isset($_GET['bundle'])) {
     $_GET['preview'] = 1;
 }
-$isAdmin = isset($_SESSION['admin']) && time() - ($_SESSION['seen'] ?? 0) < 7200;
-if ($isAdmin) {
-    $lookup = $db->prepare('SELECT id,email,password_hash FROM administrators WHERE email=?');
-    $lookup->execute([$_SESSION['admin']]);
-    $identity = $lookup->fetch();
-    $isAdmin = $identity && hash_equals(hash('sha256', $identity['password_hash']), $_SESSION['authStamp'] ?? '');
-    if (! $isAdmin) {
-        unset($_SESSION['admin'], $_SESSION['authStamp']);
-    }
+require_once $root.'/modules/security/access.php';
+if (isset($_SESSION['admin']) || isset($_GET['page']) || isset($_POST['login'])) {
+    teamSchema($db);
 }
-if ($isAdmin) {
-    $_SESSION['seen'] = time();
+$identity = isset($_SESSION['admin']) ? teamRestore($db) : false;
+$isAdmin = (bool) $identity;
+if (! $isAdmin) {
+    unset($_SESSION['admin'],$_SESSION['authStamp'],$_SESSION['sessionKey']);
+}
+if ($isAdmin && ! teamAllowed('themes') && (isset($_POST['draftFile']) || isset($_GET['design']) || str_starts_with($path, '/onizleme/'))) {
+    teamDeny($db, 'themes');
+}
+if ($isAdmin && isset($_POST['logout'])) {
+    $db->prepare('DELETE FROM team_sessions WHERE sid=?')->execute([teamSid()]);
+    teamLog($db, 'Oturum kapatıldı');
 }
 if (isset($_POST['logout'])) {
     $_SESSION = [];

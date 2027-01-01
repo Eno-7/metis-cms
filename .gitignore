@@ -14,3 +14,6 @@
 /config/site-secrets.php
 /config/.page-cache/
 /content/media/
+
+/config/.team-key
+/config/.backups/
