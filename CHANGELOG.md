@@ -1,5 +1,10 @@
 # Metis CMS
 
+## 1.6.4
+
+- Metis Analytics 1.1.2 ile GA4 ziyaretçi ölçümü tema dosyalarını düzenlemeden etkinleştirilebilir. Yönetici ziyaretleri isteğe bağlı olarak hariç tutulabilir.
+- Kontrol panelindeki örnek trafik verileri kaldırıldı. Etkin Metis Analytics eklentisi, bağlı Google Analytics ve Search Console mülklerinin raporlarını gösterir.
+
 ## 1.6.3
 
 - Temalar ve Yüklü Eklentiler ekranlarında 15 dakikalık önbellek süresini beklemeden güncellemeler kontrol edilebilir.
