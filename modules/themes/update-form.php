@@ -1,5 +1,8 @@
 <?php if (uploadedTheme($choice, $id, $root.'/content/themes') && ($choice['slug'] ?? '') === $entry['slug'] && version_compare($entry['version'], themeVersion($choice), '>')) { ?>
 <details class="themeUpdate"><summary>Güncelle · v<?= e($entry['version']) ?></summary>
+<?php if ($page === 'themes' && ! empty($entry['price_kurus'])) {
+    require dirname(__DIR__).'/store/price.php';
+} ?>
 <p>Mevcut dosyalar yedeklenir. Düzenlediğiniz şablonların yerine yeni sürüm gelir. İçerikleriniz korunur.</p>
 <form method="post" action="?page=store&amp;tab=themes">
 <?= tokenField() ?>

@@ -1,4 +1,9 @@
-<link rel="stylesheet" href="/assets/plugins.css?v=1">
+<?php if (isset($_GET['purchase']) && in_array($tab, ['themes', 'plugins'], true)) {
+    require __DIR__.'/checkout.php';
+
+    return;
+} ?>
+<link rel="stylesheet" href="/assets/plugins.css?v=182">
 <div class="intro plugin-heading">
 <div><h1><?= e($storeTabs[$tab]) ?></h1><p>Metis CMS <?= e(METIS_VERSION) ?> · <?= $checked ? 'Son kontrol '.gmdate('d.m.Y H:i', $checked).' UTC' : 'Bağlantı bekleniyor' ?></p></div>
 <form method="post"><?= tokenField() ?><button class="primary" name="refresh" value="1">Güncellemeleri kontrol et</button></form>
@@ -37,6 +42,7 @@
 <section class="plugin-card">
 <div class="plugin-top"><span class="plugin-icon"><?= icon($tab === 'themes' ? 'layers' : 'package') ?></span><div><h2><?= e($entry['name']) ?></h2><small><?= ($tab === 'themes' || ($entry['distribution'] ?? '') === 'signed') ? 'v'.e($entry['version']) : 'CMS’e dahil' ?></small></div></div>
 <p><?= e($entry['summary']) ?></p>
+<?php require __DIR__.'/price.php'; ?>
 <?php if ($tab === 'themes') { ?>
 <?php $group = themeGroups($designs, $active)[themeKey($entry)] ?? [];
     if ($group) {
@@ -47,14 +53,14 @@
     require dirname(__DIR__).'/themes/update-form.php';
 } ?><a href="?page=themes&amp;design=<?= (int) $installed ?>"><?= $active === $installed ? 'Etkin' : 'Kurulu' ?> · Dosyaları düzenle →</a>
 <?php } elseif (! $storeStale) { ?>
-<form method="post"><?= tokenField() ?><input type="hidden" name="digest" value="<?= e($entry['sha256']) ?>"><small><?= ceil($entry['size'] / 1024) ?> KB</small><button class="primary" name="install" value="<?= e($code) ?>">Temayı kur</button></form>
+<form method="post"><?= tokenField() ?><input type="hidden" name="digest" value="<?= e($entry['sha256']) ?>"><small><?= ceil($entry['size'] / 1024) ?> KB</small><button class="primary" name="install" value="<?= e($code) ?>"><?= empty($entry['price_kurus']) ? 'Temayı kur' : 'Lisansla kur' ?></button></form>
 <?php } ?>
 <?php } elseif (($entry['distribution'] ?? '') === 'signed') {
     $installedVersion = $registry[$code]['version'] ?? null;
     if ($installedVersion && version_compare($installedVersion, $entry['version'], '>=')) { ?>
 <a href="?page=plugins">Kurulu · Yönet →</a>
 <?php } elseif (! $storeStale) { ?>
-<form method="post"><?= tokenField() ?><input type="hidden" name="digest" value="<?= e($entry['sha256']) ?>"><button class="primary" name="install" value="<?= e($code) ?>"><?= $installedVersion ? 'Güncelle' : 'Şimdi kur' ?></button></form>
+<form method="post"><?= tokenField() ?><input type="hidden" name="digest" value="<?= e($entry['sha256']) ?>"><button class="primary" name="install" value="<?= e($code) ?>"><?= $installedVersion ? 'Güncelle' : (empty($entry['price_kurus']) ? 'Şimdi kur' : 'Lisansla kur') ?></button></form>
 <?php } ?>
 <?php } elseif (isset($catalog[$code])) { ?>
 <form action="?page=plugins" method="post"><?= tokenField() ?><span><?= isset($types[$code]) ? 'Etkin' : 'Etkin değil' ?></span><button name="toggle" value="<?= e($code) ?>"><?= isset($types[$code]) ? 'Devre dışı bırak' : 'Etkinleştir' ?></button></form>

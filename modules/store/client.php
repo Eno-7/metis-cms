@@ -5,11 +5,13 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2).'/core/update.php';
 require_once dirname(__DIR__, 2).'/core/trust.php';
 
+require_once __DIR__.'/license.php';
+
 final class MetisStore
 {
     private const BASE = 'https://api.metiscms.org/v1/';
 
-    private static function fetch(string $endpoint, int $limit, ?string $destination = null): string
+    private static function fetch(string $endpoint, int $limit, ?string $destination = null, array $headers = []): string
     {
         if (! function_exists('curl_init')) {
             throw new RuntimeException('Mağaza için PHP cURL uzantısı gerekli.');
@@ -22,6 +24,7 @@ final class MetisStore
         try {
             $received = 0;
             curl_setopt_array($handle, [
+                CURLOPT_HTTPHEADER => array_merge(['X-Metis-Catalog: 2'], $headers),
                 CURLOPT_CONNECTTIMEOUT => 3,
                 CURLOPT_TIMEOUT => $destination ? 25 : 6,
                 CURLOPT_FOLLOWLOCATION => false,
@@ -35,6 +38,9 @@ final class MetisStore
                 },
             ]);
             if (! curl_exec($handle) || curl_getinfo($handle, CURLINFO_HTTP_CODE) !== 200) {
+                if (curl_getinfo($handle, CURLINFO_HTTP_CODE) === 403 && $headers) {
+                    throw new RuntimeException('Bu site için geçerli lisans bulunamadı. Site kimliğini ve sunucu saatini kontrol edin.');
+                }
                 throw new RuntimeException('Metis API’ye ulaşılamadı. Daha sonra tekrar deneyin.');
             }
             if ($destination) {
@@ -96,6 +102,9 @@ final class MetisStore
             } elseif (($item['distribution'] ?? null) !== 'bundled') {
                 throw $invalid;
             }
+            if (isset($item['price_kurus']) && (! is_int($item['price_kurus']) || $item['price_kurus'] < 0 || ($item['currency'] ?? '') !== 'TRY')) {
+                throw $invalid;
+            }
             if (isset($item['signature']) && ! MetisTrust::valid($tab, $item)) {
                 throw $invalid;
             }
@@ -123,7 +132,7 @@ final class MetisStore
             throw new RuntimeException('Geçici dosya oluşturulamadı.');
         }
         try {
-            self::fetch('extensions/'.$item['id'].'/download', PluginPackages::LIMIT, $tmp);
+            self::fetch('extensions/'.$item['id'].'/download', PluginPackages::LIMIT, $tmp, MetisLicense::headers('extensions/'.$item['id'], $item));
             if (filesize($tmp) !== $item['size'] || ! hash_equals($item['sha256'], hash_file('sha256', $tmp))) {
                 throw new RuntimeException('İndirme doğrulanamadı.');
             }
@@ -162,7 +171,7 @@ final class MetisStore
             throw new RuntimeException('Geçici dizine yazılamıyor.');
         }
         try {
-            self::fetch('themes/'.$theme['id'].'/download', $theme['size'], $tmp);
+            self::fetch('themes/'.$theme['id'].'/download', $theme['size'], $tmp, MetisLicense::headers('themes/'.$theme['id'], $theme));
             $zip = new ZipArchive;
             if (! hash_equals($theme['sha256'], hash_file('sha256', $tmp)) || $zip->open($tmp) !== true) {
                 throw new RuntimeException('Paket doğrulanamadı.');

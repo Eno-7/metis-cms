@@ -40,3 +40,8 @@
 #plugin-empty{text-align:center;color:var(--mute)}
 @media(max-width:1190px){.plugin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.plugin-grid{grid-template-columns:1fr}.plugin-tools label,.plugin-tools input{width:100%;min-width:0}.plugin-card{padding:16px}.plugin-tabs a{font-size:12px;gap:4px;padding:8px}.plugin-top{gap:8px}}
+
+.store-price{padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:13px;line-height:1.6}
+.store-price strong{font-size:17px}
+.store-price summary{cursor:pointer;font-weight:600;margin-top:4px;text-decoration:underline}
+.store-price input{width:100%;padding:9px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:6px;user-select:all}

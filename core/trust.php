@@ -11,7 +11,13 @@ final class MetisTrust
 
     public static function message(string $kind, array $entry): string
     {
-        return "MetisStore/v1\n".$kind."\n".json_encode([$entry['id'], $entry['slug'], $entry['name'], $entry['version'], $entry['summary'], $entry['size'], $entry['sha256'], $entry['download']], JSON_THROW_ON_ERROR);
+        $price = $entry['price_kurus'] ?? 0;
+        if (! is_int($price) || $price < 0 || $price > 99999999) {
+            throw new InvalidArgumentException('Geçersiz mağaza fiyatı.');
+        }
+        $prefix = $price ? "MetisStore/v2\nTRY\n".$price."\n" : "MetisStore/v1\n";
+
+        return $prefix.$kind."\n".json_encode([$entry['id'], $entry['slug'], $entry['name'], $entry['version'], $entry['summary'], $entry['size'], $entry['sha256'], $entry['download']], JSON_THROW_ON_ERROR);
     }
 
     public static function valid(string $kind, array $entry): bool

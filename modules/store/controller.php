@@ -20,7 +20,7 @@ if ($tab === 'updates' && is_string($_POST['policy'] ?? null) && isset($policies
     saveOption($db, 'update.policy', $_POST['policy']);
     redirectTo('page=store&tab=updates&policySaved=1');
 }
-if (isset($_POST['upgrade']) || isset($_POST['refresh']) || isset($_POST['install']) || time() - ($cached['attempt'] ?? $checked) > ($storeStale ? 60 : 900)) {
+if (isset($_POST['upgrade']) || isset($_POST['refresh']) || isset($_GET['purchase']) || isset($_POST['install']) || time() - ($cached['attempt'] ?? $checked) > ($storeStale ? 60 : 900)) {
     try {
         $storeItems = MetisStore::load($tab);
         $checked = time();
