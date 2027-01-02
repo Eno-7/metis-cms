@@ -4,6 +4,7 @@
     return;
 } ?>
 <link rel="stylesheet" href="/assets/plugins.css?v=182c">
+<link rel="stylesheet" href="/assets/store-buy.css?v=1">
 <div class="intro plugin-heading">
 <div><h1><?= e($storeTabs[$tab]) ?></h1><p>Metis CMS <?= e(METIS_VERSION) ?> · <?= $checked ? 'Son kontrol '.gmdate('d.m.Y H:i', $checked).' UTC' : 'Bağlantı bekleniyor' ?></p></div>
 <form method="post"><?= tokenField() ?><button class="primary" name="refresh" value="1">Güncellemeleri kontrol et</button></form>

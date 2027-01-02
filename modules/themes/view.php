@@ -1,5 +1,6 @@
 <link rel="stylesheet" href="assets/themes.css?v=tabs2">
 <link rel="stylesheet" href="assets/theme-gallery.css?v=demo2">
+<link rel="stylesheet" href="/assets/store-buy.css?v=1">
 <script defer src="assets/theme-gallery.js?v=1"></script>
 <?php
 $themeLimit = 16777216;

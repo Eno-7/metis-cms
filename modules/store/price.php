@@ -5,7 +5,7 @@
 <span class="store-licensed"><?= icon('check') ?> Lisanslı</span>
 <?php } else { ?>
 <?php if ($page === 'store' && $storeLicenses === null) { ?><small>Lisans doğrulanamadı</small><?php } ?>
-<a href="?page=store&amp;tab=<?= $page === 'themes' ? 'themes' : e($tab) ?>&amp;purchase=<?= e($entry['id']) ?>">Satın al <?= icon('chevron-right') ?></a>
+<a class="store-buy" href="?page=store&amp;tab=<?= $page === 'themes' ? 'themes' : e($tab) ?>&amp;purchase=<?= e($entry['id']) ?>">Satın al <?= icon('chevron-right') ?></a>
 <?php } ?>
 <details><summary>Lisans bilgileri</summary>
 <?php if ($licensedItem) { ?><p>Bu site için süresiz kullanım ve güncelleme lisansınız etkin.</p>

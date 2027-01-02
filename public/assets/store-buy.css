@@ -1,0 +1,32 @@
+.store-price a.store-buy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: #08775c;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.store-price a.store-buy:hover {
+    background: #056349;
+    text-decoration: none;
+    box-shadow: 0 0 0 3px #08775c24;
+}
+.store-price a.store-buy:focus-visible {
+    outline: 3px solid var(--ink, #14263f);
+    outline-offset: 3px;
+}
+.store-price a.store-buy:active {
+    background: #054e3b;
+}
+.themeUpdate .store-price a.store-buy {
+    margin: 8px 0;
+}
