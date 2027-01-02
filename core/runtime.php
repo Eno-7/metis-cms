@@ -156,6 +156,11 @@ function cleanHtml(string $html, bool $formFields = false): string
 require_once $root.'/modules/plugins/runtime.php';
 $packages = new PluginPackages($db, $root.'/content/plugins');
 $registry = json_decode($options['plugins.registry'] ?? '{}', true, 32, JSON_THROW_ON_ERROR);
+if ($registry) {
+    require_once $root.'/modules/store/client.php';
+    $refreshAccess = $isAdmin && in_array($_GET['page'] ?? '', ['store', 'plugins'], true);
+    $registry = array_diff_key($registry, MetisStore::blockedPlugins($db, $refreshAccess));
+}
 $recovery = $isAdmin && ($_GET['page'] ?? '') === 'plugins' && isset($_GET['safe']);
 $extensions = new PluginRuntime($db, $packages, $recovery ? [] : $registry);
 $extensions->dispatch($path);

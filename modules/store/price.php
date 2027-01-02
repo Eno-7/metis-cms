@@ -9,7 +9,7 @@
 <?php } ?>
 <details><summary>Lisans bilgileri</summary>
 <?php if ($licensedItem) { ?><p>Bu site için süresiz kullanım ve güncelleme lisansınız etkin.</p>
-<?php } else { ?><p>Bu kurulum için lisans tanımlandıysa kuruluma veya güncellemeye devam edebilirsiniz.</p><?php } ?>
+<?php } else { ?><p>Tek site için süresiz kullanım ve güncellemeler dahildir.</p><?php } ?>
 <?php try {
     $licenseSite = MetisLicense::site(); ?>
 <label>Site kimliği<input readonly dir="ltr" value="<?= e($licenseSite) ?>"></label>

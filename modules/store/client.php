@@ -90,6 +90,59 @@ final class MetisStore
         return $order;
     }
 
+    /** @return array<string,string> Plugin slug to paid product ID. */
+    public static function paidPlugins(array $catalog, array $previous): array
+    {
+        foreach ($catalog as $entry) {
+            if (! MetisTrust::valid('extensions', $entry)) {
+                continue;
+            }
+            $slug = $entry['slug'];
+            if (! empty($entry['price_kurus'])) {
+                $previous[$slug] = $entry['id'];
+            } else {
+                unset($previous[$slug]);
+            }
+        }
+
+        return $previous;
+    }
+
+    /** @return array<string,string> Blocked plugin slugs and product IDs. */
+    public static function blockedPlugins(PDO $db, bool $refresh): array
+    {
+        global $options;
+        $key = 'store.plugin-access';
+        $cache = json_decode($options[$key] ?? '{}', true) ?: [];
+        $site = null;
+        try {
+            $site = MetisLicense::site();
+        } catch (Throwable) {
+            // Free plugins do not require a configured site URL.
+        }
+        if (! $refresh && ($cache['until'] ?? 0) > time() && ($cache['site'] ?? null) === $site) {
+            return $cache['blocked'];
+        }
+        $catalog = json_decode($options['store.'.METIS_VERSION.'.plugins'] ?? '{}', true);
+        $paid = $cache['paid'] ?? [];
+        if (! $cache) {
+            $paid = self::paidPlugins($catalog['items'] ?? [], []);
+        }
+        $ttl = 300;
+        try {
+            $paid = self::paidPlugins(self::load('extensions'), $paid);
+        } catch (Throwable) {
+            $ttl = 60;
+        }
+        $licenses = $paid && $site ? self::licenses() : [];
+        $blocked = array_filter($paid, static fn (string $id): bool => ! isset($licenses['extensions/'.$id]));
+        $until = time() + ($licenses === null ? 60 : $ttl);
+        $options[$key] = json_encode(compact('site', 'paid', 'blocked', 'until'), JSON_THROW_ON_ERROR);
+        $db->prepare('REPLACE INTO options (`key`,value) VALUES (?,?)')->execute([$key, $options[$key]]);
+
+        return $blocked;
+    }
+
     public static function licenses(): ?array
     {
         try {

@@ -154,6 +154,13 @@ final class PluginPackages
             if ($action === 'install' || $action === 'rollback') {
                 $plugins[$slug]['active'] = $old['active'] ?? false;
             }
+            if (in_array($action, ['activate', 'install', 'rollback'], true)) {
+                require_once dirname(__DIR__).'/store/client.php';
+                $blocked = MetisStore::blockedPlugins($this->db, true);
+                if (isset($blocked[$slug])) {
+                    throw new RuntimeException('Bu eklenti için etkin bir site lisansı gerekiyor.');
+                }
+            }
             $this->check($plugins);
             if (! empty($plugins[$slug]['active'])) {
                 $definition = PluginRuntime::definition($this->directory($plugins[$slug]));

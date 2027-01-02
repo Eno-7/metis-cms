@@ -49,12 +49,16 @@ foreach ($storeItems as $code => $entry) {
 <?php } ?>
 </div>
 <p><?= e($entry['summary']) ?></p>
-<?php require __DIR__.'/price.php'; ?>
+<?php require __DIR__.'/price.php';
+    if (! empty($entry['price_kurus']) && ! $hasLicense) { ?>
+</section>
+<?php continue;
+    } ?>
 <?php if ($tab === 'themes') { ?>
 <?php $group = themeGroups($designs, $active)[themeKey($entry)] ?? [];
-    if ($group) {
-        $installed = $id = array_key_first($group);
-        $choice = $group[$id]; ?>
+        if ($group) {
+            $installed = $id = array_key_first($group);
+            $choice = $group[$id]; ?>
 <small>Kurulu sürüm · <?= e(themeVersion($choice) === '0.0.0' ? 'Belirtilmemiş' : themeVersion($choice)) ?></small>
 <?php if (! $storeStale) {
     require dirname(__DIR__).'/themes/update-form.php';

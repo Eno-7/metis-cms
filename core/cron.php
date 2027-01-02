@@ -15,6 +15,9 @@ $db = mysqlConnection(require dirname(__DIR__).'/config/database.php');
 if (($argv[1] ?? '') === '--plugins') {
     require dirname(__DIR__).'/modules/plugins/runtime.php';
     $registry = json_decode($db->query("SELECT value FROM options WHERE `key`='plugins.registry'")->fetchColumn() ?: '{}', true, 32, JSON_THROW_ON_ERROR);
+    require_once dirname(__DIR__).'/modules/security/access.php';
+    $options = $db->query('SELECT `key`,value FROM options')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $registry = array_diff_key($registry, MetisStore::blockedPlugins($db, true));
     $plugins = new PluginRuntime($db, new PluginPackages($db, dirname(__DIR__).'/content/plugins'), $registry);
     $plugins->hook('cron', time());
     exit;
