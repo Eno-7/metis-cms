@@ -6,6 +6,8 @@ if ($storeStale || ! is_string($_GET['purchase']) || empty($storeItems[$_GET['pu
 $offer = $storeItems[$_GET['purchase']];
 try {
     $siteIdentity = MetisLicense::site();
+    $kind = $tab === 'themes' ? 'themes' : 'extensions';
+    $owned = MetisStore::licenses();
 } catch (Throwable $failure) { ?>
 <section role="alert">Lisans için SEO ayarlarındaki site adresini ve kurulum anahtarını kontrol edin.</section>
 <?php return;
@@ -23,7 +25,26 @@ try {
 </section>
 <section class="tm-card">
 <h2><?= icon('briefcase-business') ?> Ödeme</h2>
-<p>Online satış henüz açılmadı. Bu ekranda sipariş oluşturulmaz ve ödeme alınmaz.</p>
-<p>Bu site için lisansınız varsa mağazaya dönüp kurulumu başlatabilirsiniz.</p>
+<?php if ($owned === null) { ?>
+<p role="alert">Lisans durumu doğrulanamadı. Mağazayı yenileyin.</p>
+<?php } elseif (isset($owned[$kind.'/'.$offer['id']])) { ?>
+<p class="tm-state tm-on">Lisanslı</p><p>Bu site için lisansınız etkin. Mağazadan kurulumu başlatabilirsiniz.</p>
+<?php } elseif (($offer['orders_enabled'] ?? false) !== true) { ?>
+<p>Online ödeme henüz açılmadı. Bu aşamada sipariş oluşturulmaz ve ücret alınmaz.</p>
+<?php } elseif (($identity['role_name'] ?? '') !== 'admin') { ?>
+<p>Sipariş talebi için site yöneticisine başvurun.</p>
+<?php } elseif (isset($_POST['requestOrder'])) {
+    try {
+        if ($_POST['requestOrder'] !== $kind.'/'.$offer['id'] || ($_POST['amount'] ?? null) !== (string) $offer['price_kurus'] || ($_POST['digest'] ?? null) !== $offer['sha256']) {
+            throw new DomainException('Ürün değişti.');
+        }
+        $orderId = MetisStore::order($kind, $offer); ?>
+<p role="status">Sipariş talebi alındı. Ödeme bekleniyor. Ücret alınmadı.</p><code><?= e($orderId) ?></code>
+<?php } catch (Throwable) { ?><p role="alert">Sipariş doğrulanamadı. Mağazayı yenileyip fiyatı kontrol edin.</p><?php } ?>
+<?php } else { ?>
+<p>Tek seferlik ödeme için talep oluşturun. Bu adımda ücret alınmaz. Talep 30 dakika geçerlidir.</p>
+<form method="post"><?= tokenField() ?><input type="hidden" name="amount" value="<?= (int) $offer['price_kurus'] ?>"><input type="hidden" name="digest" value="<?= e($offer['sha256']) ?>">
+<button class="tm-main" name="requestOrder" value="<?= e($kind.'/'.$offer['id']) ?>">Sipariş talebi oluştur</button></form>
+<?php } ?>
 <details><summary>Site kimliğini göster</summary><code><?= e($siteIdentity) ?></code></details>
 </section></div></div>

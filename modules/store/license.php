@@ -21,6 +21,16 @@ final class MetisLicense
         return $host.'@'.bin2hex(sodium_crypto_sign_publickey(self::keys()));
     }
 
+    public static function orderHeaders(string $body): array
+    {
+        $site = self::site();
+        $time = (string) time();
+        $message = implode("\n", ['MetisOrder/v1', $site, $time, $body]);
+        $signature = sodium_crypto_sign_detached($message, sodium_crypto_sign_secretkey(self::keys()));
+
+        return ['Content-Type: application/json', 'X-Metis-Site: '.$site, 'X-Metis-Proof: '.$time.':'.bin2hex($signature)];
+    }
+
     public static function statusHeaders(string $site): array
     {
         $time = (string) time();

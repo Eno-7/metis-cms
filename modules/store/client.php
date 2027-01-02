@@ -11,7 +11,7 @@ final class MetisStore
 {
     private const BASE = 'https://api.metiscms.org/v1/';
 
-    private static function fetch(string $endpoint, int $limit, ?string $destination = null, array $headers = []): string
+    private static function fetch(string $endpoint, int $limit, ?string $destination = null, array $headers = [], ?string $body = null): string
     {
         if (! function_exists('curl_init')) {
             throw new RuntimeException('Mağaza için PHP cURL uzantısı gerekli.');
@@ -22,6 +22,9 @@ final class MetisStore
             throw new RuntimeException('Geçici dosya oluşturulamadı.');
         }
         try {
+            if ($body !== null) {
+                curl_setopt($handle, CURLOPT_POSTFIELDS, $body);
+            }
             $received = 0;
             curl_setopt_array($handle, [
                 CURLOPT_HTTPHEADER => array_merge(['X-Metis-Catalog: 2'], $headers),
@@ -52,6 +55,21 @@ final class MetisStore
         } finally {
             fclose($stream);
         }
+    }
+
+    public static function order(string $kind, array $item): string
+    {
+        if (! MetisTrust::valid($kind, $item) || empty($item['price_kurus']) || ($item['orders_enabled'] ?? false) !== true) {
+            throw new DomainException('Ürün doğrulanamadı.');
+        }
+        $body = json_encode(['product' => $kind.'/'.$item['id'], 'amount' => $item['price_kurus'], 'currency' => 'TRY', 'digest' => $item['sha256']], JSON_THROW_ON_ERROR);
+        $data = json_decode(self::fetch('orders', 4096, null, MetisLicense::orderHeaders($body), $body), true, 8, JSON_THROW_ON_ERROR);
+        $order = $data['order'] ?? [];
+        if (! preg_match('/^[a-f0-9]{32}$/D', $order['id'] ?? '') || ($order['amount'] ?? null) !== $item['price_kurus'] || ($order['digest'] ?? null) !== $item['sha256']) {
+            throw new DomainException('Sipariş doğrulanamadı.');
+        }
+
+        return $order['id'];
     }
 
     public static function licenses(): ?array
