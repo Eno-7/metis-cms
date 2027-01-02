@@ -45,3 +45,27 @@
 .store-price strong{font-size:17px}
 .store-price summary{cursor:pointer;font-weight:600;margin-top:4px;text-decoration:underline}
 .store-price input{width:100%;padding:9px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:6px;user-select:all}
+
+.store-item{display:flex;flex-direction:column;container-type:inline-size}
+.store-item .plugin-top{align-items:flex-start}
+.store-item .plugin-top>div:first-of-type{flex:1;min-width:0}
+.store-item .plugin-icon{color:#5145cf;background:#f1efff}
+.store-amount{margin-left:auto;text-align:right;white-space:nowrap}
+.store-amount strong{display:block;font-size:19px;letter-spacing:-.6px;margin-bottom:3px}
+.store-amount small{display:block;font-size:11px}
+.store-item .store-price{margin:auto 0 16px;padding:0;border:0;background:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.store-item .store-price summary{margin:0;color:var(--mute);text-decoration:none;list-style:none}
+.store-item summary::-webkit-details-marker{display:none}
+.store-item summary:after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 0 3px 9px}
+.store-item details[open]{width:100%}
+.store-item details[open] summary:after{transform:rotate(225deg);margin-bottom:0}
+.store-item details p{font-size:13px;margin:8px 0}
+.store-item .store-price a i,.store-installed i{width:15px;height:15px}
+.store-installed{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:15px;margin-top:auto;font-size:13px}
+.store-item .store-price+*{margin-top:0}
+.store-item .store-licensed,.store-installed span{display:flex;align-items:center;gap:5px;color:#087355;background:#e5f7ef;padding:5px 10px;border-radius:20px;font-weight:600;font-size:12px}
+.store-installed a{background:var(--ink);color:var(--card);padding:9px 17px;border-radius:9px}
+@container (max-width:340px){
+.store-item .plugin-top{flex-wrap:wrap}
+.store-item .store-amount{display:flex;width:100%;align-items:center;justify-content:space-between;margin-top:5px}
+}

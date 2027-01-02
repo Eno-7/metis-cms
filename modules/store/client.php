@@ -54,6 +54,23 @@ final class MetisStore
         }
     }
 
+    public static function licenses(): ?array
+    {
+        try {
+            $site = MetisLicense::site();
+            $json = self::fetch('licenses', 1048576, null, MetisLicense::statusHeaders($site));
+            $result = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+            $products = $result['products'] ?? null;
+            if (($result['site'] ?? null) !== $site || ! is_array($products) || ! array_is_list($products)) {
+                return null;
+            }
+
+            return array_fill_keys($products, true);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
     public static function load(string $tab, bool $includeExtensions = true): array
     {
         $endpoint = match ($tab) {
