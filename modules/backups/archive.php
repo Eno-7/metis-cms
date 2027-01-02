@@ -181,7 +181,7 @@ function vaultRestore(PDO $db, string $name): void
     }
     teamRequire($zip->setPassword(vaultPassword($name)), 'Arşiv parolası ayarlanamadı.');
     $m = json_decode($zip->getFromName('manifest.json'), true, 32, JSON_THROW_ON_ERROR);
-    $sameRelease = $m['version'] === METIS_VERSION || (METIS_VERSION === '1.8.3' && $m['version'] === '1.8.2');
+    $sameRelease = $m['version'] === METIS_VERSION || (METIS_VERSION === '1.8.4' && in_array($m['version'], ['1.8.2', '1.8.3'], true));
     teamRequire($sameRelease && $m['tables'] === vaultSchema($db) && $m['folders'] === vaultFolders(), 'Bu yedek mevcut sürüm veya tablo yapısıyla eşleşmiyor.');
     $tmp = vaultDir().'/.restore-'.bin2hex(random_bytes(8));
     teamRequire(mkdir($tmp, 0700), 'Geçici dizin oluşturulamadı.');

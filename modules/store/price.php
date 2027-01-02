@@ -5,11 +5,11 @@
 <span class="store-licensed"><?= icon('check') ?> Lisanslı</span>
 <?php } else { ?>
 <?php if ($page === 'store' && $storeLicenses === null) { ?><small>Lisans doğrulanamadı</small><?php } ?>
-<a href="?page=store&amp;tab=<?= $page === 'themes' ? 'themes' : e($tab) ?>&amp;purchase=<?= e($entry['id']) ?>">Satın alma bilgileri <?= icon('chevron-right') ?></a>
+<a href="?page=store&amp;tab=<?= $page === 'themes' ? 'themes' : e($tab) ?>&amp;purchase=<?= e($entry['id']) ?>"><?= ! empty($entry['orders_enabled']) && ($identity['role_name'] ?? '') === 'admin' ? 'Sipariş detayları' : 'Satın alma bilgileri' ?> <?= icon('chevron-right') ?></a>
 <?php } ?>
 <details><summary>Lisans bilgileri</summary>
 <?php if ($licensedItem) { ?><p>Bu site için süresiz kullanım ve güncelleme lisansınız etkin.</p>
-<?php } else { ?><p>Bu kurulum için lisans tanımlandıysa kuruluma veya güncellemeye devam edebilirsiniz. Online satış henüz açılmadı.</p><?php } ?>
+<?php } else { ?><p>Bu kurulum için lisans tanımlandıysa kuruluma veya güncellemeye devam edebilirsiniz. Online ödeme henüz açılmadı.</p><?php } ?>
 <?php try {
     $licenseSite = MetisLicense::site(); ?>
 <label>Site kimliği<input readonly dir="ltr" value="<?= e($licenseSite) ?>"></label>
