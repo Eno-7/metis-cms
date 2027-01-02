@@ -60,8 +60,42 @@ function vaultRow(array $row): string
 {
     return json_encode(array_map(static fn (mixed $v): ?string => $v === null ? null : base64_encode((string) $v), $row), JSON_THROW_ON_ERROR)."\n";
 }
+function vaultPassword(string $name): string
+{
+    return hash_hmac('sha256', 'MetisBackup/v1/'.$name, teamKey());
+}
+
+function vaultCheckEntries(ZipArchive $zip): void
+{
+    $seen = [];
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $entry = $zip->statIndex($i);
+        teamRequire(($entry['encryption_method'] ?? null) === ZipArchive::EM_AES_256
+            && ! isset($seen[$entry['name']]), 'Şifreli arşiv doğrulanamadı.');
+        $seen[$entry['name']] = true;
+    }
+}
+
+function vaultSeal(ZipArchive $zip, string $name): void
+{
+    teamRequire(method_exists(ZipArchive::class, 'isEncryptionMethodSupported')
+        && ZipArchive::isEncryptionMethodSupported(ZipArchive::EM_AES_256)
+        && ZipArchive::isEncryptionMethodSupported(ZipArchive::EM_AES_256, false),
+        'PHP ZIP uzantısında AES-256 desteği gerekli. Şifresiz yedek oluşturulmadı.');
+    $password = vaultPassword($name);
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        teamRequire($zip->setEncryptionIndex($i, ZipArchive::EM_AES_256, $password), 'Arşiv şifrelenemedi.');
+    }
+    $file = $zip->filename;
+    teamRequire($zip->close(), 'Şifreli arşiv tamamlanamadı.');
+    teamRequire($zip->open($file, ZipArchive::RDONLY) === true, 'Arşiv açılamadı.');
+    vaultCheckEntries($zip);
+    $zip->close();
+}
+
 function vaultCreate(PDO $db, string $kind): string
 {
+    teamRequire(class_exists(ZipArchive::class), 'PHP ZIP uzantısını etkinleştirin.');
     $dir = vaultDir();
     $name = gmdate('Ymd-His').'-'.$kind.'-'.bin2hex(random_bytes(5));
     $tmp = $dir.'/.'.$name;
@@ -98,9 +132,15 @@ function vaultCreate(PDO $db, string $kind): string
                 teamRequire($zip->addFile($file->getPathname(), substr($file->getPathname(), strlen(vaultRoot()) + 1)), 'Dosya eklenemedi.');
             }
         }
-        teamRequire($zip->close(), 'Yedek tamamlanamadı.');
+        vaultSeal($zip, $name);
+        teamRequire(chmod($tmp.'/site.zip', 0600), 'Arşiv izinleri ayarlanamadı.');
         $mac = hash_hmac_file('sha256', $tmp.'/site.zip', teamKey());
-        teamRequire($mac && file_put_contents($dir.'/'.$name.'.mac', $mac) === 64 && rename($tmp.'/site.zip', $dir.'/'.$name.'.zip'), 'Yedek yayınlanamadı.');
+        $sidecar = $dir.'/'.$name.'.mac';
+        teamRequire($mac && file_put_contents($tmp.'/site.mac', $mac) === 64 && rename($tmp.'/site.mac', $sidecar), 'Yedek doğrulama dosyası yazılamadı.');
+        if (! rename($tmp.'/site.zip', $dir.'/'.$name.'.zip')) {
+            unlink($sidecar);
+            throw new DomainException('Yedek yayınlanamadı.');
+        }
         teamLog($db, 'Yedek oluşturuldu · '.$name);
 
         return $name;
@@ -122,16 +162,27 @@ function vaultVerified(string $name): string
     $pattern = '/^[0-9]{8}-[0-9]{6}-(manual|auto|before)-[a-f0-9]{10}$/D';
     teamRequire((bool) preg_match($pattern, $name), 'Geçersiz yedek adı.');
     $path = vaultDir().'/'.$name;
-    teamRequire(is_file($path.'.zip') && is_file($path.'.mac') && hash_equals(file_get_contents($path.'.mac'), hash_hmac_file('sha256', $path.'.zip', teamKey())), 'Yedek bütünlüğü doğrulanamadı.');
+    teamRequire(is_file(vaultRoot().'/config/.team-key'), 'Yedek için özgün config/.team-key dosyasını geri yükleyin.');
+    teamRequire(! is_link($path.'.zip') && ! is_link($path.'.mac') && is_file($path.'.zip') && is_file($path.'.mac') && hash_equals(file_get_contents($path.'.mac'), hash_hmac_file('sha256', $path.'.zip', teamKey())), 'Yedek bütünlüğü doğrulanamadı.');
 
     return $path.'.zip';
 }
 function vaultRestore(PDO $db, string $name): void
 {
     $zip = new ZipArchive;
-    teamRequire($zip->open(vaultVerified($name), ZipArchive::CHECKCONS) === true, 'Arşiv okunamadı.');
+    $path = vaultVerified($name);
+    $status = $zip->open($path, ZipArchive::CHECKCONS | ZipArchive::RDONLY);
+    if ($status === ZipArchive::ER_INCONS) {
+        // Some libzip versions reject AES extra fields under CHECKCONS.
+        teamRequire($zip->open($path, ZipArchive::RDONLY) === true, 'Arşiv okunamadı.');
+        vaultCheckEntries($zip);
+    } else {
+        teamRequire($status === true, 'Arşiv okunamadı.');
+    }
+    teamRequire($zip->setPassword(vaultPassword($name)), 'Arşiv parolası ayarlanamadı.');
     $m = json_decode($zip->getFromName('manifest.json'), true, 32, JSON_THROW_ON_ERROR);
-    teamRequire($m['version'] === METIS_VERSION && $m['tables'] === vaultSchema($db) && $m['folders'] === vaultFolders(), 'Bu yedek mevcut sürüm veya tablo yapısıyla eşleşmiyor.');
+    $sameRelease = $m['version'] === METIS_VERSION || (METIS_VERSION === '1.8.3' && $m['version'] === '1.8.2');
+    teamRequire($sameRelease && $m['tables'] === vaultSchema($db) && $m['folders'] === vaultFolders(), 'Bu yedek mevcut sürüm veya tablo yapısıyla eşleşmiyor.');
     $tmp = vaultDir().'/.restore-'.bin2hex(random_bytes(8));
     teamRequire(mkdir($tmp, 0700), 'Geçici dizin oluşturulamadı.');
     $swaps = [];
@@ -160,14 +211,17 @@ function vaultRestore(PDO $db, string $name): void
         $db->exec('SET FOREIGN_KEY_CHECKS=0');
         foreach ($m['tables'] as $table => $columns) {
             $in = $zip->getStream('db/'.$table);
+            $expected = $zip->statName('db/'.$table)['size'] ?? -1;
+            $received = 0;
             teamRequire((bool) $in, 'Tablo verisi eksik.');
             $db->exec('DELETE FROM '.vaultIdent($table));
             $insert = $db->prepare('INSERT INTO '.vaultIdent($table).' VALUES('.implode(',', array_fill(0, count($columns), '?')).')');
             while (($line = fgets($in)) !== false) {
+                $received += strlen($line);
                 $row = json_decode($line, true, 32, JSON_THROW_ON_ERROR);
                 $insert->execute(array_map(static fn (?string $v): ?string => $v === null ? null : base64_decode($v, true), $row));
             }
-            teamRequire(feof($in), 'Tablo okunamadı.');
+            teamRequire(feof($in) && $received === $expected, 'Tablo okunamadı.');
             fclose($in);
         }
         $db->exec('SET FOREIGN_KEY_CHECKS=1');

@@ -8,7 +8,7 @@ if (! preg_match('/^[a-z0-9.-]+(:[0-9]+)?$/iD', $host)) {
 $siteUrl = ($https ? 'https://' : 'http://').$host.'/';
 $fields = ['host' => 'localhost', 'port' => '3306', 'database' => '', 'user' => '', 'email' => ''];
 foreach ($fields as $field => $value) {
-    $fields[$field] = trim(filter_input(INPUT_POST, $field) ?? $value);
+    $fields[$field] = trim((string) (filter_input(INPUT_POST, $field) ?? $value));
 }
 $missing = [];
 foreach (['pdo_mysql', 'mbstring', 'dom', 'fileinfo', 'zip', 'sodium'] as $extension) {
@@ -25,8 +25,17 @@ if (! is_writable($root.'/content/themes')) {
 if (PHP_VERSION_ID < 80300) {
     $missing[] = 'PHP 8.3+';
 }
+$zipWarning = ! class_exists(ZipArchive::class) || ! method_exists(ZipArchive::class, 'isEncryptionMethodSupported')
+    || ! ZipArchive::isEncryptionMethodSupported(ZipArchive::EM_AES_256)
+    || ! ZipArchive::isEncryptionMethodSupported(ZipArchive::EM_AES_256, false);
 $requireKey = is_file($root.'/config/setup.hash');
 if ($_POST && ! $missing) {
+    foreach (['setupKey', 'password', 'adminPassword', 'confirm'] as $key) {
+        if (isset($_POST[$key]) && ! is_string($_POST[$key])) {
+            http_response_code(400);
+            exit('Kurulum formu geçersiz.');
+        }
+    }
     try {
         if ($requireKey && ! hash_equals(trim(file_get_contents($root.'/config/setup.hash')), hash('sha256', trim($_POST['setupKey'] ?? '')))) {
             throw new InvalidArgumentException('Kurulum anahtarı geçersiz.');
@@ -40,6 +49,9 @@ if ($_POST && ! $missing) {
         }
         $settings = array_diff_key($fields, ['email' => true]) + ['password' => $_POST['password'] ?? ''];
         installSite($settings, $fields['email'], $password, $siteUrl);
+        if ($requireKey && ! @unlink($root.'/config/setup.hash')) {
+            error_log('Metis CMS: Kurulum anahtarı silinemedi.');
+        }
         require_once $root.'/modules/security/access.php';
         $db = mysqlConnection($settings);
         teamSchema($db);

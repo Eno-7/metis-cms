@@ -17,7 +17,10 @@ if (! $https && ! $local) {
     exit('Lütfen siteyi HTTPS ile açın.');
 }
 session_name('mor'.substr(hash('sha256', __DIR__), 0, 12));
-session_start(['use_strict_mode' => true, 'cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'cookie_secure' => $https]);
+if (! session_start(['use_only_cookies' => true, 'use_strict_mode' => true, 'cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'cookie_secure' => $https])) {
+    http_response_code(503);
+    exit('Oturum açılamadı. PHP oturum dizininin yazma iznini kontrol edin.');
+}
 $_SESSION['token'] ??= bin2hex(random_bytes(32));
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (! is_string($_POST['token'] ?? null) || ! hash_equals($_SESSION['token'], $_POST['token']))) {
     http_response_code(403);
@@ -45,6 +48,9 @@ try {
 } catch (Throwable $exception) {
     http_response_code(503);
     exit('Veritabanına bağlanılamadı. Kurulum kilitli.');
+}
+if (is_file(__DIR__.'/setup.hash') && ! is_link(__DIR__.'/setup.hash') && ! @unlink(__DIR__.'/setup.hash')) {
+    error_log('Metis CMS: Kurulum anahtarı kaldırılamadı. config dizini izinlerini kontrol edin.');
 }
 if ($path === '/index.php' && in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true) && ! $_GET) {
     header('Location: /', true, 301);

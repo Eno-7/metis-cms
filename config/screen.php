@@ -10,6 +10,8 @@
 <?php if (isset($error)) { ?><p role="alert"><?= e($error)?></p><?php } ?>
 <?php if ($setup) { ?>
 <p><?= e($siteUrl)?> için boş bir MySQL veritabanı kullanın. Kurulum tabloları ve bağlantı dosyasını oluşturur.</p>
+<?php if (! extension_loaded('curl') || ! extension_loaded('openssl') || ! extension_loaded('tokenizer')) { ?><p role="alert">Mağaza ve güncellemeler için PHP cURL, OpenSSL ve Tokenizer desteğini kontrol edin.</p><?php } ?>
+<?php if ($zipWarning) { ?><p role="alert">Şifreli yedekler ve güncellemeler için PHP ZIP uzantısında AES-256 desteğini etkinleştirin.</p><?php } ?>
 <?php if ($missing) { ?><p role="alert">Eksikler · <?= e(implode(', ', $missing))?></p><?php } ?>
 <?php if ($requireKey) { ?><label>Kurulum anahtarı<input type="password" name="setupKey" required placeholder="Paketle birlikte verilen tek kullanımlık anahtar"></label><?php } ?>
 <h2><b>1</b> MySQL bağlantısı</h2>

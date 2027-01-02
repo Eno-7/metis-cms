@@ -19,7 +19,9 @@ function installSite(array $settings, string $email, string $password, string $s
     }
     $created = [];
     try {
-        chmod($temporary, 0600);
+        if (! chmod($temporary, 0600)) {
+            throw new RuntimeException('Bağlantı dosyası korunamadı.');
+        }
         $config = "<?php\nreturn ".var_export($settings, true).";\n";
         if (file_put_contents($temporary, $config) !== strlen($config)) {
             throw new RuntimeException;

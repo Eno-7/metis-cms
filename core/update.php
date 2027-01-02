@@ -7,7 +7,27 @@ final class CoreUpdater
 {
     private static function backup(PDO $db, string $dir): void
     {
-        $out = fopen($dir.'/database.sql', 'xb');
+        require_once dirname(__DIR__).'/modules/security/access.php';
+        require_once dirname(__DIR__).'/modules/backups/archive.php';
+        $sql = tempnam($dir, 'sql-');
+        if (! $sql || dirname($sql) !== $dir) {
+            throw new RuntimeException('Geçici SQL dosyası oluşturulamadı.');
+        }
+        try {
+            self::dump($db, $sql);
+            $zip = new ZipArchive;
+            teamRequire($zip->open($dir.'/database.zip', ZipArchive::CREATE | ZipArchive::EXCL) === true
+                && $zip->addFile($sql, 'database.sql'), 'SQL arşivi açılamadı.');
+            vaultSeal($zip, 'update/'.basename($dir));
+        } finally {
+            unset($zip);
+            unlink($sql);
+        }
+    }
+
+    private static function dump(PDO $db, string $sql): void
+    {
+        $out = fopen($sql, 'wb');
         if (! $out) {
             throw new RuntimeException('Veritabanı yedeği oluşturulamadı.');
         }

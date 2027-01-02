@@ -43,5 +43,31 @@ try {
     vaultVerified('../invalid');
     throw new RuntimeException('Invalid archive');
 } catch (DomainException) {
-    teamExpect(true,'invalid archive rejected');
+    teamExpect(true, 'invalid archive rejected');
+}
+
+if (class_exists(ZipArchive::class) && ZipArchive::isEncryptionMethodSupported(ZipArchive::EM_AES_256)) {
+    $file = tempnam(sys_get_temp_dir(), 'metis-zip-');
+    try {
+        $zip = new ZipArchive;
+        teamExpect($zip->open($file, ZipArchive::OVERWRITE) === true, 'temporary archive');
+        $zip->addFromString('one', 'sample');
+        $zip->addFromString('two', '');
+        $zip->setEncryptionIndex(0, ZipArchive::EM_AES_256, 'fixture');
+        try {
+            vaultCheckEntries($zip);
+            throw new RuntimeException('Unencrypted entry accepted');
+        } catch (DomainException) {
+            teamExpect(true, 'mixed archive rejected');
+        }
+        $zip->setEncryptionIndex(1, ZipArchive::EM_AES_256, 'fixture');
+        $zip->close();
+        $zip->open($file, ZipArchive::RDONLY);
+        vaultCheckEntries($zip);
+        $zip->setPassword('fixture');
+        teamExpect($zip->getFromName('one') === 'sample' && $zip->getFromName('two') === '', 'encrypted entries');
+        $zip->close();
+    } finally {
+        unlink($file);
+    }
 }

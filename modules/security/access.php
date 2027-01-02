@@ -143,13 +143,19 @@ function teamRequire(bool $valid, string $message): void
 function teamKey(): string
 {
     $path = dirname(__DIR__, 2).'/config/.team-key';
+    teamRequire(! is_link($path), 'Geçersiz anahtar yolu.');
     if (! file_exists($path)) {
         $key = random_bytes(32);
         $fp = @fopen($path, 'xb');
         teamRequire((bool) $fp, 'config klasörüne anahtar yazılamadı.');
-        chmod($path, 0600);
-        fwrite($fp, $key);
-        fclose($fp);
+        try {
+            teamRequire(chmod($path, 0600) && fwrite($fp, $key) === 32 && fflush($fp), 'Kurulum anahtarı kaydedilemedi.');
+        } catch (Throwable $error) {
+            unlink($path);
+            throw $error;
+        } finally {
+            fclose($fp);
+        }
     }
     $key = file_get_contents($path);
     teamRequire(strlen($key) === 32, 'Güvenlik anahtarı okunamadı.');

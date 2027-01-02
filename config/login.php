@@ -4,6 +4,10 @@ $setup = false;
 require_once __DIR__.'/../modules/security/access.php';
 teamSchema($db);
 if (isset($_POST['login'])) {
+    if (! is_string($_POST['email'] ?? '') || ! is_string($_POST['adminPassword'] ?? '') || ! is_string($_POST['otp'] ?? '')) {
+        http_response_code(400);
+        exit('Giriş formu geçersiz.');
+    }
     $lookup = $db->prepare('SELECT a.*,t.enabled,t.factor,t.recovery,a.locked_until>UTC_TIMESTAMP() AS blocked FROM administrators a JOIN team_access t ON a.id=t.uid WHERE a.email=?');
     $lookup->execute([trim($_POST['email'] ?? '')]);
     $admin = $lookup->fetch();
