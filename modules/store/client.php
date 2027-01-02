@@ -59,17 +59,35 @@ final class MetisStore
 
     public static function order(string $kind, array $item): string
     {
+        return self::submitOrder($kind, $item, false)['id'];
+    }
+
+    public static function checkout(string $kind, array $item): string
+    {
+        if (($item['checkout_enabled'] ?? false) !== true) {
+            throw new DomainException('Online ödeme kapalı.');
+        }
+        $url = self::submitOrder($kind, $item, true)['checkout_url'] ?? null;
+        if (! is_string($url) || ! str_starts_with($url, 'https://') || ! filter_var($url, FILTER_VALIDATE_URL)) {
+            throw new DomainException('Ödeme adresi doğrulanamadı.');
+        }
+
+        return $url;
+    }
+
+    private static function submitOrder(string $kind, array $item, bool $checkout): array
+    {
         if (! MetisTrust::valid($kind, $item) || empty($item['price_kurus']) || ($item['orders_enabled'] ?? false) !== true) {
             throw new DomainException('Ürün doğrulanamadı.');
         }
-        $body = json_encode(['product' => $kind.'/'.$item['id'], 'amount' => $item['price_kurus'], 'currency' => 'TRY', 'digest' => $item['sha256']], JSON_THROW_ON_ERROR);
+        $body = json_encode(['checkout' => $checkout, 'product' => $kind.'/'.$item['id'], 'amount' => $item['price_kurus'], 'currency' => 'TRY', 'digest' => $item['sha256']], JSON_THROW_ON_ERROR);
         $data = json_decode(self::fetch('orders', 4096, null, MetisLicense::orderHeaders($body), $body), true, 8, JSON_THROW_ON_ERROR);
         $order = $data['order'] ?? [];
         if (! preg_match('/^[a-f0-9]{32}$/D', $order['id'] ?? '') || ($order['amount'] ?? null) !== $item['price_kurus'] || ($order['digest'] ?? null) !== $item['sha256']) {
             throw new DomainException('Sipariş doğrulanamadı.');
         }
 
-        return $order['id'];
+        return $order;
     }
 
     public static function licenses(): ?array
