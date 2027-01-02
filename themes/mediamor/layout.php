@@ -30,7 +30,10 @@
 <form method="post" action="/?page=dashboard"><?= tokenField() ?><button name="logout" value="1"><?= icon('log-out') ?>Oturumu kapat</button></form></div></details>
 </div>
 <nav><?php require __DIR__.'/navigation.php'; ?></nav></header>
-<main><div class="crumb"><a href="/?page=dashboard"><?= icon('layout-dashboard')?> Ana sayfa</a> › <strong><?= e($current['title'])?></strong></div>
+<main>
+<?php if ($page !== 'dashboard') { ?>
+<div class="crumb"><a href="/?page=dashboard"><?= icon('layout-dashboard')?> Ana sayfa</a> › <strong><?= e($current['title'])?></strong></div>
+<?php } ?>
 <?php require $view ?>
 <footer class="metis-credit">Metis CMS v<?= METIS_VERSION ?> <span>·</span> Developed by Mediamor</footer>
 </main>
